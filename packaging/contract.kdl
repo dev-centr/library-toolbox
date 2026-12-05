@@ -1,0 +1,13 @@
+// Interface generation for this product (Ibex install contract).
+// A newer copy satisfies this one only when id and compat match and its version is greater or equal.
+// A patch replaces files in place; a minor or major release gets a new folder and copies only `carry`.
+// saved.json lives in the state folder (LIBTOOLBOX_STATE_DIR), outside the install, so nothing is carried.
+contract {
+    id "org.devcentr.LibraryToolbox"
+    version "0.1.0"
+    compat 1
+    on-patch "inplace"
+    on-minor "folder"
+    on-major "folder"
+    carry
+}

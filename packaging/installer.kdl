@@ -1,0 +1,26 @@
+// Ibex installer project (dev-centr/ibex-install-builder).
+// Ibex treats the folder that holds installer.kdl as the payload root, so scripts/build-installer.ps1
+// copies this file and contract.kdl into dist/payload/ next to the staged app and runs ibex there.
+installer {
+    name "Library Toolbox"
+    version "0.1.0"
+    id "org.devcentr.LibraryToolbox"
+    publisher "DevCentr"
+    description "Browse and pick the libraries developers reach for in each ecosystem."
+    plugin "nsis"
+    exe "LibraryToolbox.exe"
+    add-to-path true
+    path-mode "shim"
+    shim-scope "user"
+    shims {
+        shim "libtoolbox" target="engine/libtoolbox.exe"
+    }
+    extras {
+        installDir "$LOCALAPPDATA\\Programs\\LibraryToolbox"
+        outFile "LibraryToolbox-windows-x64-setup.exe"
+        requestExecutionLevel "user"
+    }
+    files {
+        file "*"
+    }
+}
