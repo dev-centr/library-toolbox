@@ -1,0 +1,33 @@
+{
+  "name": "library-toolbox-desktop",
+  "private": true,
+  "packageManager": "pnpm@11.22.0",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Library Toolbox desktop: a thin Tauri v2 + SolidJS client of the Library Toolbox engine.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kobalte/core": "^2.0.0",
+    "@solidjs/web": "^2.0.4",
+    "@tauri-apps/api": "~2.13.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "solid-js": "^2.0.4",
+    "tailwind-merge": "^2.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "~5.6.3",
+    "vite": "^8.0.0",
+    "vite-plugin-solid": "3.0.0-next.27"
+  }
+}

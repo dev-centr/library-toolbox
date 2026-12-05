@@ -1,0 +1,131 @@
+// Thin wrappers over the Rust commands. The Rust side talks to the engine's loopback HTTP API
+// (http://127.0.0.1:17380/v1/) with the X-LibToolbox-Client header, so the webview needs neither
+// CORS nor an allow-listed Origin. The contract is docs/modules/ROOT/pages/api-v1.adoc.
+import { invoke } from "@tauri-apps/api/core";
+
+export interface RegistryCard {
+  registry: string;
+  name: string;
+}
+
+export interface LibraryCard {
+  id: string;
+  name: string;
+  summary: string;
+  ecosystem: string;
+  icon: string;
+  collections: string[];
+  tags: string[];
+  registries: RegistryCard[];
+  saved: boolean;
+}
+
+export interface Link {
+  label: string;
+  url: string;
+}
+
+export interface RegistryDetail {
+  registry: string;
+  name: string;
+  version: string;
+  install: Record<string, string>;
+}
+
+export interface RelatedLibrary {
+  id: string;
+  name: string;
+  relation: string;
+  note: string;
+  known: boolean;
+}
+
+export interface LibraryDetail extends Omit<LibraryCard, "registries"> {
+  description: string;
+  repo: string;
+  homepage: string;
+  license: string;
+  packagehubUrl: string;
+  provider: string;
+  registries: RegistryDetail[];
+  demos: Link[];
+  screenshots: Link[];
+  examples: Link[];
+  related: RelatedLibrary[];
+}
+
+export interface CollectionInfo {
+  id: string;
+  ecosystem: string;
+  name: string;
+  summary: string;
+  libraries: number;
+}
+
+export interface EcosystemInfo {
+  id: string;
+  name: string;
+  summary: string;
+  libraries: number;
+  collections: CollectionInfo[];
+}
+
+export interface EngineInfo {
+  schema: string;
+  name: string;
+  version: string;
+  pid: number;
+  port: number;
+  stateDir: string;
+  libraries: number;
+  warnings: string[];
+  providers: { id: string; libraries: number }[];
+}
+
+export interface EngineStatus {
+  running: boolean;
+  started: boolean;
+  path: string | null;
+  info: EngineInfo | null;
+  error: string | null;
+}
+
+export interface UpdateStatus {
+  currentVersion: string;
+  latestVersion: string | null;
+  updateAvailable: boolean;
+  notesUrl: string | null;
+  installChannel: string;
+  message: string;
+}
+
+export interface AppInfo {
+  version: string;
+  buildId: string;
+}
+
+function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
+  return invoke<T>("api", { method, path, body: body ?? null });
+}
+
+const q = encodeURIComponent;
+
+export const api = {
+  ensureEngine: () => invoke<EngineStatus>("engine_ensure"),
+  engine: () => call<EngineInfo>("GET", "/v1/engine"),
+  ecosystems: () => call<{ ecosystems: EcosystemInfo[] }>("GET", "/v1/ecosystems"),
+  libraries: (p: { ecosystem?: string; collection?: string; q?: string; saved?: boolean }) =>
+    call<{ libraries: LibraryCard[] }>(
+      "GET",
+      `/v1/libraries?ecosystem=${q(p.ecosystem ?? "")}&collection=${q(p.collection ?? "")}&q=${q(p.q ?? "")}${
+        p.saved ? "&saved=true" : ""
+      }`,
+    ),
+  library: (id: string) => call<LibraryDetail>("GET", `/v1/libraries/${q(id)}`),
+  save: (id: string) => call<{ saved: boolean }>("POST", `/v1/libraries/${q(id)}/save`, {}),
+  unsave: (id: string) => call<{ saved: boolean }>("POST", `/v1/libraries/${q(id)}/unsave`, {}),
+  sync: () => call<EngineInfo>("POST", "/v1/sync", {}),
+  openUrl: (url: string) => invoke<void>("open_url", { url }),
+  appInfo: () => invoke<AppInfo>("app_info"),
+  checkUpdate: () => invoke<UpdateStatus>("update_check"),
+};
