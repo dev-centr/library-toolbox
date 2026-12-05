@@ -1,0 +1,54 @@
+command "libtoolbox" {
+    title "Library Toolbox"
+    summary "Browse and pick the libraries developers reach for in each ecosystem"
+    description "Library Toolbox keeps a catalog of libraries grouped by ecosystem and shelf (for example Web, Scrollytelling). Each library has a card and a details page with how to install it, where its repository and demos are, and which other libraries relate to it. The catalog comes from PackageHub, and a small set is built in so it works offline. A headless engine owns the catalog and your saved list (My toolbox); this command, the desktop app, and the loopback HTTP API are clients of it. The engine starts the first time any command needs it."
+    homepage "https://github.com/dev-centr/library-toolbox"
+    docs "https://github.com/dev-centr/library-toolbox"
+    issues "https://github.com/dev-centr/library-toolbox/issues"
+
+    section "start" {
+        summary "The commands to try first"
+        inline true
+        content "libtoolbox <command> [options]\n\nA library id is the short name in the first column of `list`."
+
+        example "See what is in the catalog" "libtoolbox list"
+        example "Narrow it to one shelf, or search by word" "libtoolbox list --collection scrollytelling -q react"
+        example "Open one library: install commands, links, and related libraries" "libtoolbox show scrollama"
+        example "Keep a library in My toolbox" "libtoolbox save pretext"
+    }
+
+    section "commands" {
+        summary "Subcommands"
+        inline true
+
+        section "list" {
+            summary "List libraries, with the ones in My toolbox marked *"
+            content "libtoolbox list [--ecosystem E] [--collection C] [-q TEXT] [--saved] [-json]\n\n`-q` matches the name, summary, id, and tags. `--saved` shows only My toolbox."
+        }
+
+        section "show" {
+            summary "Show one library: summary, links, install commands, and related libraries"
+            content "libtoolbox show <id> [-json]\n\nInstall commands are listed per tool (npm, pnpm, yarn, bun for an npm package). The command prints them; it does not run them."
+        }
+
+        section "save" {
+            summary "Add a library to My toolbox, or remove it with unsave"
+            content "libtoolbox save <id>\nlibtoolbox unsave <id>"
+        }
+
+        section "sync" {
+            summary "Reload the catalog from its providers"
+            content "libtoolbox sync\n\nReads the built-in catalog and any *.sdl files in <state dir>/catalogs/ again. Warnings about files that did not parse go to stderr."
+        }
+
+        section "engine" {
+            summary "Run, check, or stop the engine"
+            content "libtoolbox engine run\nlibtoolbox engine status [-json]\nlibtoolbox engine stop\n\n`engine run` keeps the engine in this terminal. Any other command starts it in the background when it is not running. Closing the desktop app or a terminal stops nothing."
+        }
+    }
+
+    section "environment" {
+        summary "Environment variables"
+        content "LIBTOOLBOX_STATE_DIR  where saved.json, engine.json, and user catalogs live\nLIBTOOLBOX_HTTP_PORT  engine port on 127.0.0.1 (default 17380)\nLIBTOOLBOX_ALLOWED_ORIGINS  extra browser origins allowed to call the API (comma-separated)"
+    }
+}

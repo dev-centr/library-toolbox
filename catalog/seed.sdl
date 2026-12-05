@@ -1,0 +1,45 @@
+// Seed catalog bundled into the engine (provider "seed").
+// Sample data for the first screens: names, links, and descriptions come from each package's own
+// npm metadata, checked on 2026-12-05. It is a stand-in until PackageHub serves the catalog.
+// Versions are not authored here; the engine reads them live from the registry.
+
+ecosystem "web" name="Web (JS/TS)" {
+	summary "Libraries for browser and Node work in JavaScript and TypeScript."
+}
+
+collection "text-layout" ecosystem="web" name="Text layout" {
+	summary "Measure and lay out text without waiting on the browser's layout pass."
+}
+
+collection "scrollytelling" ecosystem="web" name="Scrollytelling" {
+	summary "Trigger story steps and graphics as a reader scrolls."
+}
+
+library "pretext" name="Pretext" ecosystem="web" collections="text-layout" {
+	summary "Fast, accurate and comprehensive text measurement and layout."
+	repo "https://github.com/chenglou/pretext"
+	homepage "https://github.com/chenglou/pretext#readme"
+	license "MIT"
+	tag "text-layout" "text-measurement" "line-breaking" "typography" "canvas" "svg" "unicode"
+	registry "npm" name="@chenglou/pretext"
+}
+
+library "scrollama" name="Scrollama" ecosystem="web" collections="scrollytelling" {
+	summary "Lightweight scrollytelling library using IntersectionObserver."
+	repo "https://github.com/russellgoldenberg/scrollama"
+	homepage "https://github.com/russellgoldenberg/scrollama#readme"
+	license "MIT"
+	tag "scrollytelling" "scroll-driven" "intersection-observer" "step"
+	registry "npm" name="scrollama"
+	related "react-scrollama" relation="alternative" note="React component API in the same spirit. It does not depend on Scrollama."
+}
+
+library "react-scrollama" name="react-scrollama" ecosystem="web" collections="scrollytelling" {
+	summary "A lightweight scrollytelling interface for React using the IntersectionObserver."
+	repo "https://github.com/squirrelsquirrel88/react-scrollama"
+	homepage "https://github.com/squirrelsquirrel88/react-scrollama#readme"
+	license "MIT"
+	tag "scrollytelling" "react" "scroll-driven" "intersection-observer"
+	registry "npm" name="react-scrollama"
+	related "scrollama" relation="alternative" note="The framework-neutral library this one is named after. It does not depend on it."
+}

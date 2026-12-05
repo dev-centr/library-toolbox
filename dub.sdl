@@ -1,0 +1,28 @@
+name "library-toolbox"
+description "Library Toolbox -- a desktop front end for PackageHub: browse, compare, and install the libraries developers reach for in each ecosystem."
+homepage "https://github.com/dev-centr/library-toolbox"
+authors "DevCentr"
+license "MIT"
+copyright "Copyright (c) 2026 DevCentr"
+
+targetName "libtoolbox"
+sourcePaths "source"
+importPaths "source"
+stringImportPaths "." "catalog"
+
+dependency "prohelp" version="~>0.2.5"
+dependency "sdlang-d" version="~>0.10.6"
+
+configuration "application" {
+	targetType "executable"
+	mainSourceFile "source/app.d"
+}
+
+configuration "unittest" {
+	targetType "executable"
+	targetName "libtoolbox-tests"
+	mainSourceFile "tests/main.d"
+	excludedSourceFiles "source/app.d"
+	sourcePaths "source" "tests"
+	importPaths "source" "tests"
+}
