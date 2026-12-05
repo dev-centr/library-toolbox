@@ -1,0 +1,54 @@
+= Installer and release
+:description: How the Library Toolbox Windows installer is built with Ibex and how a release and update feed are produced.
+
+Nothing here has been run for real: no installer has been built and installed, no tag exists, and no release is published. Those need the owner's go-ahead (see xref:open-questions.adoc[Open questions]).
+
+== Payload
+
+The installer packages a staged folder, `dist/payload/`, produced by `scripts/build-payload.ps1`:
+
+[source]
+----
+dist/payload/LibraryToolbox.exe        the Tauri app (cargo tauri build --no-bundle)
+dist/payload/engine/libtoolbox.exe     the engine and CLI (dub build --build=release --compiler=ldc2)
+dist/payload/LICENSE
+----
+
+Tauri bundling is off (`bundle.active` is false); Ibex is the installer, per the house preference over NSIS scripts written by hand.
+
+== Installer
+
+`packaging/installer.kdl` is the Ibex project; `packaging/contract.kdl` is the Ibex install contract (`org.devcentr.LibraryToolbox`, compat 1). The plugin is `nsis`, which needs `makensis`. The installer:
+
+* installs per user to `%LOCALAPPDATA%\Programs\LibraryToolbox` (no administrator prompt);
+* registers the `libtoolbox` command through the shared shim folder (path-mode shim), not by editing PATH;
+* keeps user data (`saved.json`, user catalogs) in the state folder, outside the install, so an upgrade or uninstall never touches it.
+
+Ibex treats the folder that holds `installer.kdl` as the payload root, so `scripts/build-installer.ps1` copies both files into `dist/payload/` and runs `ibex build` there. Local check without NSIS: `scripts/build-installer.ps1 -Plugin portable-zip` produces a zip of the payload.
+
+== Version stamping
+
+`scripts/stamp-version.ps1 -Version 1.2.3` writes one version into `version_.d`, `package.json`, `tauri.conf.json`, `Cargo.toml`, `packaging/installer.kdl`, and `packaging/contract.kdl`. The release workflow runs it from the tag.
+
+== Release pipeline
+
+* `ci.yml`: engine tests and a release build on Ubuntu, Windows, and macOS; the Windows smoke test; desktop typecheck, UI build, and Rust tests. No artifacts.
+* `release.yml`: on a tag `vX.Y.Z` (or manual run), stamps the version, tests, stages the payload, builds the NSIS installer with Ibex, writes `latest.json` with the installer's SHA-256, and publishes both to the GitHub Release.
+* `encoding-guard.yml`: calls the shared encoding guard.
+* `dependabot.yml`: monthly, grouped.
+
+=== Targets
+
+The `desktop` release pattern is Windows x64 and arm64, macOS arm64, and Linux x64 and arm64. Phase 1 builds *Windows x64* only. The others are added after the first release and are not dropped: Windows arm64 (needs a D arm64 build and a Tauri arm64 build), macOS arm64 (a `.dmg` or `.pkg`), Linux (`.deb` and AppImage). Winget and Homebrew publication are separate steps that follow a tested installer.
+
+== Updates
+
+`latest.json` is the update feed (`releases/latest/download/latest.json`):
+
+[source,json]
+----
+{ "version": "0.1.0", "channel": "stable", "notes": "...", "mandatory": false,
+  "artifacts": [ { "os": "windows", "arch": "x64", "kind": "ibex-nsis", "url": "...", "sha256": "..." } ] }
+----
+
+*Now:* the About screen has *Check for updates*; it compares versions and links the release notes. *Next:* apply (download, verify the SHA-256, quit the app, run the installer, relaunch). Installs from winget or per machine are never replaced in place; the message names the command that updates them. `LIBTOOLBOX_UPDATE_POLICY=disabled` turns the check off.

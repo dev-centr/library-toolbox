@@ -1,0 +1,17 @@
+= Open questions
+:description: Decisions the owner has to make before Library Toolbox moves past the scaffold.
+
+[arabic]
+. *Name and repo.* Working name is Library Toolbox, repo `dev-centr/library-toolbox`, engine command `libtoolbox`. Approve or rename; the GitHub repository is not created.
+. *Who builds the PackageHub catalog API and database?* The proposed contract is in xref:packagehub-integration.adoc[PackageHub integration]. Until it exists the app runs on the bundled sample.
+. *Curation or submissions?* One curated set, or authors submit libraries to shelves (and who approves).
+. *Demo hosting.* Assumed to be a PackageHub feature. Library Toolbox only links to demos.
+. *Solid 2 or Solid 1.9.* The UI uses SolidJS 2.0 with a prerelease `vite-plugin-solid` (3.0.0-next). Rundock uses 1.9 and Kobalte 0.13. Fall back to 1.9 if the prerelease is unwelcome.
+. *Installer toolchain.* The Ibex `nsis` plugin needs `makensis` (not installed on this machine; CI installs it with Chocolatey). Confirm NSIS stays the Windows target, and when to add Windows arm64, macOS, and Linux.
+. *Update apply step.* Check-only now. Approve building the download, verify, install, and relaunch flow, as Rundock does.
+. *Logo.* The icon is a neutral placeholder tile. It needs a design pass (logo-svg-marks) and, if wanted, a pinned DevCentr identity mark like Rundock's.
+. *One catalog kit or two apps.* Notepad ideas 9 and 10 may want the same engine and UI for a different catalog. Decide whether to share a kit.
+. *Non-JS ecosystems and registry enrichment.* Start with D (dub), Rust (crates.io), and Python (PyPI)? Live registry reads add network access and caching.
+. *Install behavior.* Copy-only (now), or also run the install in a chosen project folder after a confirmation.
+. *Docs hub.* Register this component in the DevCentr docs hub playbook once the repo exists.
+. *Approvals pending.* Creating the repository, pushing, tagging, publishing a release, building and installing the installer.

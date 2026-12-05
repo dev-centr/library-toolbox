@@ -1,0 +1,150 @@
+= Product spec
+:description: What Library Toolbox is for, who uses it, what it does, and where each piece of work lives.
+
+Status: draft for the owner to review. Names, scope, and the items in xref:open-questions.adoc[Open questions] are not final.
+
+== Purpose
+
+Developers choose libraries by searching, reading three blog posts, and opening ten tabs. Library Toolbox puts the answer in one place: a shelf of libraries for a job (for example *Text layout* or *Scrollytelling*), each with a short card and a details page that has what you need to start (an install command for your tool, the repository, a demo, and what it is related to).
+
+== Users
+
+* *Developers choosing a library.* They browse a shelf, compare alternatives, and keep a short list in *My toolbox*.
+* *Library authors.* They want their library on the right shelf with a demo. Registering a library is a PackageHub feature (see xref:packagehub-integration.adoc[PackageHub integration]); Library Toolbox only shows what PackageHub serves.
+* *Agents and scripts.* They use the `libtoolbox` CLI or the xref:api-v1.adoc[loopback API] to ask "which libraries are on the Scrollytelling shelf?" with the same data the window shows.
+
+== Terms
+
+[cols="1,3"]
+|===
+|Term |Meaning
+
+|Ecosystem
+|A language and runtime family, such as Web (JS/TS). Other ecosystems (D with dub, Rust crates, Python) are added as data, not code.
+
+|Shelf
+|A named group of libraries for one job inside an ecosystem (the data model calls it a collection; the screens say *shelf*).
+
+|Library
+|One package, with a card and a details page.
+
+|My toolbox
+|The libraries you saved. Stored on this machine in `saved.json`.
+
+|Provider
+|A source of catalog data: the bundled sample, your own `.sdl` files, and (planned) PackageHub.
+|===
+
+== Features
+
+=== Version 0.1 (this scaffold)
+
+* Browse ecosystems, shelves, and libraries; search by name, summary, or tag.
+* Library details: summary, repository, homepage, license, install command for each package tool, demo and screenshot links, and related libraries (wraps, wrapped by, alternative, companion, successor).
+* My toolbox: save and unsave; the list survives restarts and is shared by the window and the CLI.
+* Copy an install command (the app never runs installs).
+* Light and dark themes following the system, with a switch.
+* Help, About with version and build id, and a manual *Check for updates* (check only).
+* CLI and loopback API for every read and the save list.
+* Offline by default: bundled sample catalog plus your own catalog files in the state folder.
+
+=== Planned next
+
+. PackageHub provider (catalog from the service, with an offline cache).
+. Live registry enrichment (latest version, weekly downloads, last publish) from npm, then crates.io, PyPI, and dub.
+. Update apply (download, verify, quit, install, relaunch).
+. More ecosystems and shelves; install into a chosen project folder (an explicit, confirmed action, never a default).
+
+=== Not in scope
+
+* Hosting demos or registering libraries (PackageHub).
+* Running arbitrary scripts from library metadata.
+* Accounts or sign-in in version 0.x. Nothing is sent anywhere except catalog and registry reads.
+
+== Screens
+
+[cols="1,3"]
+|===
+|Screen |Contents
+
+|Home (shelves)
+|Ecosystem tabs; a grid of shelf cards with a count; a search field that searches across all shelves.
+
+|Shelf
+|Library cards: name, one-line summary, tags, a *Save* toggle. Filters: tag and saved only.
+
+|Library details
+|Header with name, license, and Save; summary; *Install* tabs (npm, pnpm, yarn, bun, and so on per ecosystem) with a copy button; links (repository, homepage, registry page, demos); screenshots and examples; *Related* with the relation named in words.
+
+|My toolbox
+|The saved libraries as cards, with a short empty state that says what to do ("Save a library from any shelf and it shows up here.").
+
+|Help
+|What a shelf is, what My toolbox is, the CLI commands, and where the catalog comes from.
+
+|About
+|Name, version, build id, engine version and port, state folder, provider counts, update check, links.
+|===
+
+UX defaults applied: no sign-in or tabbed auth; a visible theme switch; the back path is always on screen; errors say what happened and what to do; the details page is a deep link inside the app.
+
+== Engine and UI boundary
+
+The engine is the product; the window is one client (house rule: a headless engine owns state, clients are thin).
+
+[cols="1,2,2"]
+|===
+|Concern |Engine (D) |Desktop (Tauri and Solid)
+
+|Catalog load, merge, search
+|Owns
+|Draws results
+
+|Saved list
+|Owns `saved.json`
+|Calls save and unsave
+
+|Registry enrichment, caching
+|Owns (planned)
+|Shows "checked 3 hours ago"
+
+|Install commands
+|Builds them from catalog data
+|Shows and copies them
+
+|Theme, layout, window state
+|None
+|Owns
+
+|Engine lifecycle
+|Runs until told to stop
+|Starts it when missing (detached); never stops it on close
+|===
+
+The Rust shell has three commands: `api` (relay a `/v1/` call to the engine over loopback), `engine_ensure` (start the engine if it is not answering), and `update_check`. The UI never opens its own network connection to the engine, so the engine's Host, Origin, and client-header guards are enforced in one place.
+
+== Data model
+
+[source,sdl]
+----
+ecosystem "web" name="Web (JS/TS)" { summary "..." }
+collection "scrollytelling" ecosystem="web" name="Scrollytelling" { summary "..." }
+library "scrollama" name="Scrollama" ecosystem="web" collections="scrollytelling" {
+    summary "..."
+    repo "https://github.com/..."
+    license "MIT"
+    tag "scroll" "intersection-observer"
+    registry "npm" name="scrollama"
+    related "react-scrollama" kind="alternative"
+}
+----
+
+User catalog files go in `<state folder>/catalogs/*.sdl` and merge over the bundled sample by library id. A bad file is skipped and named in the engine's `warnings`; it never takes the whole catalog down.
+
+== Install commands
+
+The details page shows one command per package tool the ecosystem uses (for the Web ecosystem: npm, pnpm, yarn, bun). The command is built from the registry name; the app copies it and does not run it. Running installs inside a chosen project is a planned, confirmed action (see open questions).
+
+== Delivery
+
+The Windows installer and the release pipeline are described in xref:installer-and-release.adoc[Installer and release]. Everything in this repo is local until the owner approves creating the GitHub repository.

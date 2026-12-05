@@ -1,0 +1,35 @@
+= PackageHub integration
+:description: What PackageHub provides today, what Library Toolbox needs from it, and the proposed catalog contract.
+
+== Findings (2026-12-05)
+
+PackageHub (`dev-centr/packagehub`) is a registry-mirror and package service. It has no catalog browse API: nothing lists ecosystems, collections, or libraries with descriptions, demos, or relations. Demo hosting and library registration are PackageHub features that do not exist yet.
+
+== Decision
+
+Library Toolbox does not wait for it. The engine has a provider interface, and today two providers feed it:
+
+. `seed`: a bundled sample catalog compiled into the engine, so the first run is useful offline.
+. `user`: any `*.sdl` file in `<state folder>/catalogs/`.
+
+A third provider, `packagehub`, is added when the service has the endpoints below. It caches the last good response on disk so the app still opens offline.
+
+== Proposed catalog contract (PackageHub side)
+
+All `GET`, JSON, read-only, versioned under `/api/v1`:
+
+[cols="1,3"]
+|===
+|Path |Returns
+
+|`/ecosystems` |`[{id, name, summary}]`
+|`/collections?ecosystem=` |`[{id, ecosystem, name, summary}]`
+|`/packages?collection=&ecosystem=&q=` |Library cards: `{id, name, ecosystem, collections, summary, tags, license}`
+|`/packages/{id}` |Details: repo, homepage, registries (`{kind, name}`), demos and screenshots with URLs, examples, and relations (`{id, kind}` where kind is wraps, wrapped-by, alternative, companion, successor).
+|===
+
+Rules: ids are stable slugs; a response carries an `etag`; relations always name an id that exists in the same catalog; the client never needs credentials to read the public catalog.
+
+== Open dependency
+
+Someone has to build and curate this on the PackageHub side (database, import path, who may add a library). See xref:open-questions.adoc[Open questions].

@@ -1,0 +1,35 @@
+= Library Toolbox
+:description: A desktop app and CLI for browsing the libraries developers reach for, grouped by ecosystem and shelf.
+
+Library Toolbox is a catalog you keep on your own machine. You open a shelf (for example *Web*, then *Scrollytelling*), read a card for each library, and open its details to see how to install it, where its repository and demos live, and which other libraries are alternatives or companions. The libraries you want go on *My toolbox*.
+
+The catalog comes from xref:packagehub-integration.adoc[PackageHub]. A small bundled set means the app works the first time you open it, with no network.
+
+[NOTE]
+====
+Status: scaffold (0.1.0, not released). The engine, CLI, loopback API, and desktop shell build and run against the bundled sample catalog. The PackageHub provider, the installer, and a release are waiting on decisions listed in xref:open-questions.adoc[Open questions].
+====
+
+== Parts
+
+[cols="1,3"]
+|===
+|Part |What it is
+
+|`libtoolbox` (engine)
+|A D program that owns the catalog and your saved list. It listens on loopback only and starts the first time anything needs it. Closing a window or a terminal stops nothing.
+
+|`libtoolbox` (CLI)
+|The same binary. `list`, `show`, `save`, `unsave`, `sync`, and `engine` talk to the engine over HTTP, so scripts and agents can use the catalog the way the window does.
+
+|Library Toolbox (desktop)
+|A Tauri window with a SolidJS interface. It draws what the engine returns and changes nothing itself.
+
+|xref:api-v1.adoc[Engine API v1]
+|The loopback HTTP contract all clients use.
+|===
+
+== Read next
+
+* xref:spec.adoc[Product spec]: purpose, users, features, screens, and the engine and UI boundary.
+* xref:installer-and-release.adoc[Installer and release]: how the Windows installer is built and how updates are announced.

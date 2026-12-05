@@ -1,0 +1,32 @@
+= Engine API v1
+:description: The loopback HTTP contract between the Library Toolbox engine and its clients.
+
+The engine listens on `127.0.0.1` only, port `17380` by default (override with `LIBTOOLBOX_HTTP_PORT`). Additive changes only within v1; clients ignore unknown fields.
+
+== Guards
+
+* `Host` must be `127.0.0.1:<port>`, `localhost:<port>`, or `[::1]:<port>`. Otherwise `421 bad-host`.
+* `Origin`, when present, must be the engine itself, a Tauri origin, or listed in `LIBTOOLBOX_ALLOWED_ORIGINS`. Otherwise `403 bad-origin`.
+* `POST` needs `X-LibToolbox-Client: <name>` (`403 no-client`) and `Content-Type: application/json` (`415 bad-content-type`).
+
+Errors are `{"error":{"code":"...","message":"..."}}`.
+
+== Routes
+
+[cols="1,2,3"]
+|===
+|Method |Path |Result
+
+|GET |`/v1/engine` |`library-toolbox/engine@1`: name, version, pid, port, stateDir, library count, providers (id and count), warnings.
+|GET |`/v1/ecosystems` |Each ecosystem with its shelves and counts.
+|GET |`/v1/collections?ecosystem=` |Shelves, optionally for one ecosystem.
+|GET |`/v1/libraries?ecosystem=&collection=&tag=&q=&saved=true` |Library cards.
+|GET |`/v1/libraries/{id}` |Details, including install commands, links, demos, and relations with resolved names. `404 not-found` for an unknown id.
+|GET |`/v1/saved` |Saved ids and their cards.
+|POST |`/v1/libraries/{id}/save` |Add to My toolbox. `{id, saved: true, changed}`.
+|POST |`/v1/libraries/{id}/unsave` |Remove it.
+|POST |`/v1/sync` |Reload catalogs (bundled, user files, and later PackageHub). Returns engine info.
+|POST |`/v1/engine/stop` |Stop the engine. Never called by a client on its own exit.
+|===
+
+The engine writes `engine.json` (pid, port, version) in the state folder when it starts.

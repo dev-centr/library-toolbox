@@ -1,0 +1,9 @@
+= Scaffold report (2026-12-05)
+:hide-page:
+:navtree-parent: changelog.adoc
+
+Saved from the delegated task "Library Toolbox, a front end for PackageHub" (Notepad idea 9).
+
+* Built: engine and CLI in D (LDC 1.42, DUB 1.41), 14-step Windows smoke test, desktop UI typecheck and Vite build, Tauri shell compile.
+* Not done on purpose: repository creation, push, tag, release, installer build with NSIS, installation.
+* Reference repos read, unchanged: rundock, packagehub, ibex-install-builder, project-plans.

@@ -1,0 +1,58 @@
+= Library Toolbox
+:toc: macro
+:toc-title: Table of Contents
+
+A desktop app and command-line tool for browsing the libraries developers reach for, grouped by ecosystem and shelf, with install commands, repositories, demos, and related libraries on each details page. A front end for PackageHub.
+
+image:https://img.shields.io/badge/status-scaffold-orange?style=for-the-badge[Status]
+image:https://img.shields.io/badge/license-MIT-blue?style=for-the-badge[License]
+
+toc::[]
+
+== About the project
+
+Pick a shelf (for example Web, then Scrollytelling), read a card per library, and open its details to copy an install command or follow the repository and demo links. Save libraries to *My toolbox*. A small catalog is built in so the app works offline.
+
+=== Built with
+
+* D (engine and CLI) with ProHelp and sdlang-d
+* Tauri 2 (desktop shell)
+* SolidJS 2, Kobalte, Tailwind
+
+== Getting started
+
+Prerequisites: LDC and DUB; for the desktop app, Node.js, pnpm, Rust, and the Tauri CLI.
+
+[source,powershell]
+----
+dub build --compiler=ldc2
+.\libtoolbox.exe list
+.\libtoolbox.exe show scrollama
+cd desktop; pnpm install; cargo tauri dev
+----
+
+== Usage
+
+`libtoolbox list`, `show <id>`, `save <id>`, `unsave <id>`, `sync`, `engine`. Run `libtoolbox --help` for the options. The engine starts by itself and keeps running when you close the window.
+
+== Documentation
+
+Docs are an Antora component in link:docs/modules/ROOT/pages/index.adoc[docs/]:
+link:docs/modules/ROOT/pages/spec.adoc[product spec],
+link:docs/modules/ROOT/pages/api-v1.adoc[engine API],
+link:docs/modules/ROOT/pages/installer-and-release.adoc[installer and release].
+
+== Changelog
+
+See link:docs/modules/ROOT/pages/changelog.adoc[the changelog].
+
+== Product essentials
+
+* Version: shown in *About* and `libtoolbox --version`.
+* Help: the in-app *Help* page and `libtoolbox --help`.
+* Updates: *Check for updates* in *About* (check only for now).
+* Uninstall: through Windows *Installed apps* once the installer ships.
+
+== License
+
+MIT. See link:LICENSE[LICENSE].

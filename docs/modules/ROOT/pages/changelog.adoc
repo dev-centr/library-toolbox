@@ -1,0 +1,10 @@
+= Changelog
+:toclevels: 3
+
+== Unreleased
+
+=== Scaffold
+
+* Engine and CLI (`libtoolbox`): catalog from a bundled sample and user `.sdl` files, search, My toolbox, loopback API v1.
+* Desktop shell (Tauri, SolidJS): shelves, library details with install commands, My toolbox, Help, About, light and dark themes, check-only update check.
+* Ibex installer project, release and CI workflow stubs, and the product spec.

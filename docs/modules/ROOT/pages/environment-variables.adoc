@@ -1,0 +1,31 @@
+= Environment variables
+:description: Every environment variable Library Toolbox reads.
+
+[cols="2,3,2"]
+|===
+|Name |Effect |Default
+
+|`LIBTOOLBOX_STATE_DIR`
+|Folder for `engine.json`, `saved.json`, and `catalogs/`.
+|`%LOCALAPPDATA%\library-toolbox` (Windows); `$XDG_STATE_HOME/library-toolbox` or `~/.local/state/library-toolbox` elsewhere.
+
+|`LIBTOOLBOX_HTTP_PORT`
+|Loopback port for the engine and the port the desktop and CLI call.
+|`17380`
+
+|`LIBTOOLBOX_ALLOWED_ORIGINS`
+|Comma-separated extra browser origins the engine accepts.
+|none
+
+|`LIBTOOLBOX_ENGINE`
+|Path to the engine binary the desktop starts.
+|The engine next to the app, then `libtoolbox` on PATH.
+
+|`LIBTOOLBOX_UPDATE_POLICY`
+|`disabled` turns off the update check.
+|checks when asked
+
+|`LIBTOOLBOX_BUILD_ID`
+|Build-time only: short commit id shown in About.
+|`dev`
+|===

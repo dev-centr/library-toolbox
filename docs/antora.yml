@@ -1,0 +1,5 @@
+name: library-toolbox
+title: Library Toolbox
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
