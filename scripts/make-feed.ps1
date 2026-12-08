@@ -14,20 +14,27 @@ $ErrorActionPreference = "Stop"
 $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $Installer).Hash.ToLowerInvariant()
 $name = Split-Path -Leaf $Installer
 $feed = [ordered]@{
-  version   = $Version
-  channel   = "stable"
-  notes     = "https://github.com/dev-centr/library-toolbox/releases/tag/v$Version"
-  mandatory = $false
-  artifacts = @(
+  schema          = "devcentr.update-feed/v1"
+  app             = "library-toolbox"
+  version         = $Version
+  channel         = "stable"
+  publishedAt     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+  releaseNotesUrl = "https://github.com/dev-centr/library-toolbox/releases/tag/v$Version"
+  notes           = "https://github.com/dev-centr/library-toolbox/releases/tag/v$Version"
+  artifacts       = @(
     [ordered]@{
       os     = "windows"
       arch   = "x64"
-      kind   = "ibex-nsis"
+      kind   = "nsis"
+      name   = $name
       url    = "https://github.com/dev-centr/library-toolbox/releases/download/v$Version/$name"
       sha256 = $sha
     }
   )
 }
 $json = ($feed | ConvertTo-Json -Depth 5) -replace "`r`n", "`n"
-[IO.File]::WriteAllText((Join-Path (Get-Location) $Out), $json + "`n", [Text.UTF8Encoding]::new($false))
+$utf8NoBom = [Text.UTF8Encoding]::new($false)
+[IO.File]::WriteAllText((Join-Path (Get-Location) $Out), $json + "`n", $utf8NoBom)
+$sumsOut = Join-Path (Split-Path -Parent $Out) "SHA256SUMS.txt"
+[IO.File]::WriteAllText((Join-Path (Get-Location) $sumsOut), "$sha  $name`n", $utf8NoBom)
 Write-Host "Wrote $Out ($sha)"

@@ -106,12 +106,59 @@ fn app_info() -> AppInfo {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            app_essentials::tauri_commands::setup_app_essentials(
+                app.handle(),
+                app_essentials::AppEssentialsConfig {
+                    app_id: "library-toolbox".to_string(),
+                    app_name: "Library Toolbox".to_string(),
+                    version: env!("CARGO_PKG_VERSION").to_string(),
+                    build_id: option_env!("LIBTOOLBOX_BUILD_ID").map(str::to_string),
+                    commit_sha: option_env!("LIBTOOLBOX_COMMIT_SHA").map(str::to_string),
+                    repo_slug: "dev-centr/library-toolbox".to_string(),
+                    feed_url: None,
+                    toolkit: "Tauri v2 / SolidJS".to_string(),
+                    winget_id: None,
+                    ms_store_url: None,
+                    homebrew_cask: None,
+                    logs_dir: None,
+                    config_dir: None,
+                    data_dir: None,
+                    executable_path: None,
+                    daemon_status_provider: Some(std::sync::Arc::new(|| {
+                        let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port()));
+                        if std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(150)).is_ok() {
+                            format!("listening on 127.0.0.1:{}", port())
+                        } else {
+                            "stopped".to_string()
+                        }
+                    })),
+                    extra_fields_provider: None,
+                    on_before_apply_update: None,
+                    on_request_quit: None,
+                    quiet_installer_args: vec![],
+                    relaunch_after_install: true,
+                },
+            );
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             api,
             open_url,
             app_info,
             engine::engine_ensure,
-            update::update_check
+            update::update_check,
+            app_essentials::tauri_commands::app_essentials_get_snapshot,
+            app_essentials::tauri_commands::app_essentials_check_for_updates,
+            app_essentials::tauri_commands::app_essentials_install_update,
+            app_essentials::tauri_commands::app_essentials_set_auto_check,
+            app_essentials::tauri_commands::app_essentials_set_verbose_logging,
+            app_essentials::tauri_commands::app_essentials_copy_debug_info,
+            app_essentials::tauri_commands::app_essentials_export_debug_dump,
+            app_essentials::tauri_commands::app_essentials_open_log_file,
+            app_essentials::tauri_commands::app_essentials_open_logs_folder,
+            app_essentials::tauri_commands::app_essentials_read_log_tail,
+            app_essentials::tauri_commands::app_essentials_log_client_event
         ])
         .run(tauri::generate_context!())
         .expect("error while running Library Toolbox");

@@ -20,6 +20,7 @@ tauri-plugin-opener = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ureq = { version = "2", default-features = false, features = ["json", "tls"] }
+app-essentials = { git = "https://github.com/dev-centr/app-essentials.git", rev = "b2efb6c4157d5a69f3e7a8de5c2042338f1320aa", features = ["tauri"] }
 
 [profile.release]
 strip = true

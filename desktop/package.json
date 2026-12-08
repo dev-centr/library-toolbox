@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@devcentr/app-essentials": "github:dev-centr/app-essentials#b2efb6c4157d5a69f3e7a8de5c2042338f1320aa",
+    "@dev-centr/configui-web": "github:dev-centr/configui-binders#2be7284245137d4a9c719438a5b51108e50aac6e&path:/web",
     "@kobalte/core": "^2.0.0",
     "@solidjs/web": "^2.0.4",
     "@tauri-apps/api": "~2.13.0",

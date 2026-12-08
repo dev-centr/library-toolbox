@@ -89,5 +89,6 @@ jobs:
           files: |
             dist/LibraryToolbox-windows-x64-setup.exe
             dist/latest.json
+            dist/SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -3,6 +3,10 @@
 
 == Unreleased
 
+=== Standardized Updates & Diagnostics settings
+
+* Wired `@devcentr/app-essentials` + `app-essentials` (Rust) and `@dev-centr/configui-web` into the Tauri desktop app for verified GitHub Release updates, rotating logs, redacted debug info clipboard copy/dump export, and external log openers in Settings -> Updates & Diagnostics.
+
 === Scaffold
 
 * Engine and CLI (`libtoolbox`): catalog from a bundled sample and user `.sdl` files, search, My toolbox, loopback API v1.
