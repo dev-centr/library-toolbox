@@ -3,7 +3,7 @@ module app;
 import std.stdio : stderr;
 
 import prohelp.config : InterceptConfig;
-import prohelp.intercept : intercept;
+import prohelp.intercept : intercept, interceptHelp;
 
 import libtoolbox.cli : EngineUnavailable, run, UsageException;
 
@@ -14,11 +14,12 @@ int main(string[] args)
 	auto helpCfg = InterceptConfig.fromContent(embeddedHelpSdl, "help.sdl");
 	if (args.length < 2)
 	{
-		intercept([args[0], "?"], helpCfg);
+		intercept([args[0], "-help"], helpCfg);
 		return 0;
 	}
-	if (intercept(args, helpCfg))
-		return 0;
+	auto helpResult = interceptHelp(args, helpCfg);
+	if (helpResult.consumed)
+		return helpResult.exitCode;
 	try
 		return run(args);
 	catch (UsageException e)

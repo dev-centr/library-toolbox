@@ -10,7 +10,7 @@ sourcePaths "source"
 importPaths "source"
 stringImportPaths "." "catalog"
 
-dependency "prohelp" version="~>0.4.1"
+dependency "prohelp" version="~>0.5.0"
 dependency "sdlang-d" version="~>0.10.6"
 
 configuration "application" {

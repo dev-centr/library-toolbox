@@ -4,7 +4,7 @@
 		"assertions": {"path":"../vibrato/unit-threaded/subpackages/assertions"},
 		"exception": {"path":"../vibrato/unit-threaded/subpackages/exception"},
 		"from": {"path":"../vibrato/unit-threaded/subpackages/from"},
-		"prohelp": "0.4.1",
+		"prohelp": "0.5.0",
 		"runner": {"path":"../vibrato/unit-threaded/subpackages/runner"},
 		"sdlang-d": "0.10.6",
 		"taggedalgebraic": "0.11.24",
