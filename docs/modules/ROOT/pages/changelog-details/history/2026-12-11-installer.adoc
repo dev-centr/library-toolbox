@@ -1,0 +1,11 @@
+= Installer verification (2026-12-11)
+:hide-page:
+:navtree-parent: changelog.adoc
+
+Saved from the request to make the Library Toolbox installer with Ibex and keep SolidJS 2.
+
+* Backend: Ibex nsis plugin with NSIS 3.13. Chosen because `packaging/installer.kdl` already targets it and it is the Ibex Windows installer path with shim registration and an uninstaller. The Ibex MSI plugin needs msi-generator, which was not installed, and its MSI writer is described as not a full WiX substitute.
+* NSIS install: `winget install NSIS.NSIS --scope user` found no per-user installer; the machine install was cancelled at the elevation prompt. NSIS was unpacked from the verified setup file instead.
+* Ibex fix: `UninstPage confirm` changed to `UninstPage uninstConfirm` (local commit in ibex-install-builder).
+* Artifact: `dist/LibraryToolbox-windows-x64-setup.exe`, 4,126,138 bytes, SHA-256 `76905fcf36b6e855da643bea1d262206fa0f4a0a691b2e8a3def446e51f01928`.
+* Not done: tag, release, push, repository creation, Installed apps registration.

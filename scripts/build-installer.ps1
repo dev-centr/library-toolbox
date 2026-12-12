@@ -37,7 +37,7 @@ Remove-Item -Recurse -Force (Join-Path $payload "dist") -ErrorAction SilentlyCon
 if ($LASTEXITCODE -ne 0) { throw "ibex build failed" }
 
 $out = Join-Path $payload "dist"
-Get-ChildItem $out -File | Where-Object { $_.Extension -in ".exe", ".zip" } | ForEach-Object {
+Get-ChildItem $out -File | Where-Object { $_.Name -like "*setup*.exe" -or $_.Extension -eq ".zip" } | ForEach-Object {
   Copy-Item -Force $_.FullName (Join-Path $repo "dist\$($_.Name)")
   Write-Host "Built dist\$($_.Name)"
 }

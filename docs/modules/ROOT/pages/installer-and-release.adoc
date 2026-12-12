@@ -1,7 +1,7 @@
 = Installer and release
 :description: How the Library Toolbox Windows installer is built with Ibex and how a release and update feed are produced.
 
-Nothing here has been run for real: no installer has been built and installed, no tag exists, and no release is published. Those need the owner's go-ahead (see xref:open-questions.adoc[Open questions]).
+The Windows installer has been built locally with Ibex and tested (install, launch, uninstall) on 2026-12-11. No tag exists and no release is published; those need the owner's go-ahead (see xref:open-questions.adoc[Open questions]).
 
 == Payload
 
@@ -22,9 +22,10 @@ Tauri bundling is off (`bundle.active` is false); Ibex is the installer, per the
 
 * installs per user to `%LOCALAPPDATA%\Programs\LibraryToolbox` (no administrator prompt);
 * registers the `libtoolbox` command through the shared shim folder (path-mode shim), not by editing PATH;
+* writes `uninstall.exe` into the install folder. Run it, or run it with `/S` for a silent uninstall. It removes the install folder and the `libtoolbox` shim. There is no entry in Windows *Installed apps*, because the generated NSIS script does not register one;
 * keeps user data (`saved.json`, user catalogs) in the state folder, outside the install, so an upgrade or uninstall never touches it.
 
-Ibex treats the folder that holds `installer.kdl` as the payload root, so `scripts/build-installer.ps1` copies both files into `dist/payload/` and runs `ibex build` there. Local check without NSIS: `scripts/build-installer.ps1 -Plugin portable-zip` produces a zip of the payload.
+Ibex treats the folder that holds `installer.kdl` as the payload root, so `scripts/build-installer.ps1` copies both files into `dist/payload/` and runs `ibex build` there. Build the installer with `scripts/build-installer.ps1 -Plugin nsis`; the result is `dist/LibraryToolbox-windows-x64-setup.exe`. The script copies only the setup exe (or the zip) out of the Ibex output folder, not the shim helper files Ibex stages there. Local check without NSIS: `scripts/build-installer.ps1 -Plugin portable-zip` produces a zip of the payload.
 
 == Version stamping
 
@@ -52,3 +53,18 @@ The `desktop` release pattern is Windows x64 and arm64, macOS arm64, and Linux x
 ----
 
 *Now:* the About screen has *Check for updates*; it compares versions and links the release notes. *Next:* apply (download, verify the SHA-256, quit the app, run the installer, relaunch). Installs from winget or per machine are never replaced in place; the message names the command that updates them. `LIBTOOLBOX_UPDATE_POLICY=disabled` turns the check off.
+
+== Local verification (2026-12-11)
+
+Backend: Ibex `nsis` plugin, compiled by NSIS 3.13 `makensis`. The NSIS setup program from winget was cancelled at its elevation prompt, so NSIS 3.13 was unpacked (7-Zip) from the same installer file, whose SHA-256 matches the winget manifest, into `%LOCALAPPDATA%\Programs\NSIS-portable`. `makensis` is registered through the user shim folder (`ibex shim add`), not by editing PATH.
+
+Ibex bug found and fixed locally in `ibex-install-builder`: the generated script used `UninstPage confirm`, which NSIS 3 rejects. It is now `UninstPage uninstConfirm`.
+
+Result: `dist/LibraryToolbox-windows-x64-setup.exe`, 4,126,138 bytes, SHA-256 `76905fcf36b6e855da643bea1d262206fa0f4a0a691b2e8a3def446e51f01928`.
+
+* Silent install (`/S`) exits 0 and installs per user to `%LOCALAPPDATA%\Programs\LibraryToolbox`: `LibraryToolbox.exe`, `engine\libtoolbox.exe`, `uninstall.exe`, the shim helper files, `LICENSE`, and `contract.kdl`.
+* `libtoolbox` resolves through `%USERPROFILE%\.local\bin\libtoolbox.exe` (shim manifest target `engine\libtoolbox.exe`). `--version`, `list`, and `show` work.
+* Launching the installed `LibraryToolbox.exe` starts the engine from the install folder (`127.0.0.1:17380`) and the window shows the shelves. The engine keeps running after the window closes.
+* Silent uninstall (`uninstall.exe /S`) exits 0, removes the install folder, and removes the shim and its manifest. The state folder (`%LOCALAPPDATA%\DevCentr\LibraryToolbox`) is kept.
+
+Known limitation: when `libtoolbox` runs through the shim, the engine it starts for that command is ended when the shim exits, because the shim dispatcher puts its child in a Windows job that ends with it. The command still works (the engine answers while it runs), and the next command starts the engine again, but the engine does not stay up between CLI calls made through the shim. Called directly, `engine\libtoolbox.exe` leaves the engine running. The desktop app is not affected.

@@ -3,6 +3,11 @@
 
 == Unreleased
 
+=== Windows installer built and verified with Ibex
+
+* Built `dist/LibraryToolbox-windows-x64-setup.exe` with the Ibex `nsis` plugin and tested a silent per-user install, app launch with the engine, the `libtoolbox` shim, and a silent uninstall.
+* `scripts/build-installer.ps1` copies only the setup exe or zip out of the Ibex output folder.
+
 === Standardized Updates & Diagnostics settings
 
 * Wired `@devcentr/app-essentials` + `app-essentials` (Rust) and `@dev-centr/configui-web` into the Tauri desktop app for verified GitHub Release updates, rotating logs, redacted debug info clipboard copy/dump export, and external log openers in Settings -> Updates & Diagnostics.
