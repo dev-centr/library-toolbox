@@ -12,24 +12,24 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@devcentr/app-essentials": "github:dev-centr/app-essentials#b2efb6c4157d5a69f3e7a8de5c2042338f1320aa",
     "@dev-centr/configui-web": "github:dev-centr/configui-binders#2be7284245137d4a9c719438a5b51108e50aac6e&path:/web",
+    "@devcentr/app-essentials": "github:dev-centr/app-essentials#b2efb6c4157d5a69f3e7a8de5c2042338f1320aa",
     "@kobalte/core": "^2.0.0",
-    "@solidjs/web": "^2.0.4",
+    "@solidjs/web": "^2.0.5",
     "@tauri-apps/api": "~2.13.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "solid-js": "^2.0.4",
+    "solid-js": "^2.0.5",
     "tailwind-merge": "^2.6.0"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
     "@types/node": "^22.0.0",
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.3",
     "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "~5.6.3",
-    "vite": "^8.0.0",
-    "vite-plugin-solid": "3.0.0-next.27"
+    "vite": "^8.0.0"
   }
 }

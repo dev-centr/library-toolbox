@@ -6,7 +6,6 @@
 . *Who builds the PackageHub catalog API and database?* The proposed contract is in xref:packagehub-integration.adoc[PackageHub integration]. Until it exists the app runs on the bundled sample.
 . *Curation or submissions?* One curated set, or authors submit libraries to shelves (and who approves).
 . *Demo hosting.* Assumed to be a PackageHub feature. Library Toolbox only links to demos.
-. *Solid 2 or Solid 1.9.* Decided 2026-12-11: keep SolidJS 2. The UI uses SolidJS 2.0 with a prerelease `vite-plugin-solid` (3.0.0-next). Rundock uses 1.9 and Kobalte 0.13. Fall back to 1.9 if the prerelease is unwelcome.
 . *Installer toolchain.* Decided 2026-12-11: build with Ibex. The `nsis` plugin needs `makensis`, now available locally as a portable NSIS 3.13 registered through the shim folder; CI installs it with Chocolatey. Confirm NSIS stays the Windows target, and when to add Windows arm64, macOS, and Linux.
 . *Update apply step.* Check-only now. Approve building the download, verify, install, and relaunch flow, as Rundock does.
 . *Logo.* The icon is a neutral placeholder tile. It needs a design pass (logo-svg-marks) and, if wanted, a pinned DevCentr identity mark like Rundock's.

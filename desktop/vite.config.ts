@@ -1,6 +1,6 @@
 import path from "node:path";
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 
 // Tauri expects a fixed dev port and its own error output.
 export default defineConfig({

@@ -68,3 +68,5 @@ Result: `dist/LibraryToolbox-windows-x64-setup.exe`, 4,126,138 bytes, SHA-256 `7
 * Silent uninstall (`uninstall.exe /S`) exits 0, removes the install folder, and removes the shim and its manifest. The state folder (`%LOCALAPPDATA%\DevCentr\LibraryToolbox`) is kept.
 
 Known limitation: when `libtoolbox` runs through the shim, the engine it starts for that command is ended when the shim exits, because the shim dispatcher puts its child in a Windows job that ends with it. The command still works (the engine answers while it runs), and the next command starts the engine again, but the engine does not stay up between CLI calls made through the shim. Called directly, `engine\libtoolbox.exe` leaves the engine running. The desktop app is not affected.
+
+Rebuilt on 2026-12-11 after the desktop moved to stable `@solidjs/vite-plugin` 3.0.1 and `solid-js` 2.0.5: `dist/LibraryToolbox-windows-x64-setup.exe`, 4,126,234 bytes, SHA-256 `5c9ec796c5064a8f6ef740c0e8e5fcd770c1e9599056f4a7092b3c4feac1ee05`. The silent install, shim, app launch with the engine, shelf navigation, and silent uninstall checks above were repeated with the same results.

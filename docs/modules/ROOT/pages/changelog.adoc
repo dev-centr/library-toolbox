@@ -3,6 +3,10 @@
 
 == Unreleased
 
+=== Stable SolidJS 2 toolchain
+
+* Moved the desktop off the `vite-plugin-solid` 3.0.0-next.27 prerelease to the stable `@solidjs/vite-plugin` ^3.0.1, and raised `solid-js` and `@solidjs/web` to ^2.0.5. Vite stays on 8 (8.4.1), which the plugin supports.
+
 === Windows installer built and verified with Ibex
 
 * Built `dist/LibraryToolbox-windows-x64-setup.exe` with the Ibex `nsis` plugin and tested a silent per-user install, app launch with the engine, the `libtoolbox` shim, and a silent uninstall.
