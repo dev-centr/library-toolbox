@@ -3,6 +3,15 @@
 
 == Unreleased
 
+=== Realignment: library browser, screenshots, and a local demo runner
+
+* Recorded Ryan's 2026-12-14 decisions in xref:product-map.adoc[Product map]: Library Toolbox keeps its name and is a desktop browser for libraries only; the `libtoolbox` CLI is kept; the Library Store, Package Publish (`pkgpub`), and the release broker live on `packagehub.dev`; PackageHub uses DevCentr accounts; a separate App Store for finished apps comes later and links with the Library Store.
+* Details pages show a screenshot gallery and separate lists of demos and example sites from catalog data.
+* Added a local demo runner for component libraries (xref:demo-runner.adoc[Local demo runner]): `libtoolbox demo plan|start|status|stop|clean|list`, engine endpoints under `/v1/demos` and `/v1/libraries/{id}/demo`, and a details-page panel that shows the exact commands and asks for confirmation.
+* Seed catalog: added the D (DUB) ecosystem with Fluid and DlangUI, verified screenshots for react-scrollama, Fluid, and DlangUI, example sites for Scrollama, and runnable demos for Scrollama and react-scrollama.
+* The CLI waits up to 180 seconds for an engine response, so a large demo cleanup can finish.
+* Windows installer: the Ibex NSIS generator now writes a Start menu shortcut and an Installed apps (HKCU uninstall) entry, and the uninstaller removes both (ibex-install-builder branch `agent/nsis-start-menu`).
+
 === Stable SolidJS 2 toolchain
 
 * Moved the desktop off the `vite-plugin-solid` 3.0.0-next.27 prerelease to the stable `@solidjs/vite-plugin` ^3.0.1, and raised `solid-js` and `@solidjs/web` to ^2.0.5. Vite stays on 8 (8.4.1), which the plugin supports.

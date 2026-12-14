@@ -1,0 +1,102 @@
+= Local demo runner
+:description: How Library Toolbox fetches a component library's demo into a sandbox folder and runs it on this machine, and the safety rules it follows.
+
+The demo runner lets you check a library's demo on your own machine, so you can compare what you see with the catalog's description and screenshots. It covers component libraries only. Full apps belong to the future App Store.
+
+== What it does
+
+. Reads the library's `demo-run` entry from the catalog.
+. Fetches the demo into `<state folder>/demos/<library id>/src`: a `git` fetch of a pinned commit, or an `npm create` command.
+. Runs the declared install commands in the declared folder.
+. Starts the declared run command on a free port on `127.0.0.1`, or serves a declared folder of plain files itself.
+. Reports the local URL when the port answers. The desktop app and the CLI open it in the default browser.
+
+== Catalog entry
+
+[source,sdl]
+----
+demo-run kind="component" fetch="git" repo="https://github.com/owner/lib.git" ref="<commit id>" dir="example" {
+    install "npm install"
+    run "npm start"
+}
+
+// Plain files need no dev server; the engine serves the folder itself.
+demo-run kind="component" fetch="git" repo="https://github.com/owner/lib.git" ref="<commit id>" serve="docs" open="/basic/"
+----
+
+[cols="1,3"]
+|===
+|Attribute or child |Meaning
+
+|`kind`
+|Must be `component`. Any other kind is refused.
+
+|`fetch`
+|`git` (default) or `npm-create`.
+
+|`repo`, `ref`
+|For `git`: an `https://` repository and a commit id of 7 to 40 hex digits. Branches and tags are refused, so the demo cannot change under you.
+
+|`create`
+|For `npm-create`: the create command, starting with npm, pnpm, yarn, or bun.
+
+|`dir`
+|Working folder inside the fetched source. Relative, and cannot leave the sandbox.
+
+|`install`
+|Zero or more install commands, run in order.
+
+|`run`
+|The dev command. `{port}` is replaced with the free port. The engine also sets `PORT`, `HOST=127.0.0.1`, and `BROWSER=none`.
+
+|`serve`, `open`
+|A folder of plain files the engine serves on loopback, and the path to open.
+|===
+
+== Safety rules
+
+* *Nothing runs without an explicit action.* The engine refuses a start without `"confirm": true` (HTTP 428) and returns the plan instead. The desktop app first shows the exact commands and runs them only after *Confirm and run*. The CLI prints the commands and runs them only with `--yes`.
+* *Only catalog commands run.* Programs are limited to npm, npx, pnpm, yarn, bun, bunx, node, deno, dub, cargo, python, python3, and uv. Shell characters (`@&, |, ;, <, >, ^, %, $, backticks, quotes, parentheses`) are refused. Commands are started directly, not through a shell, except that Windows `.cmd` shims go through `cmd.exe /d /c` after that check.
+* *Everything is written inside the sandbox* under the state folder. Library ids must be plain slugs, and `dir` and `serve` cannot be absolute or contain `..`.
+* *Loopback only.* Demos listen on `127.0.0.1`. The static file server refuses `..`, backslashes, and drive letters in paths.
+* *Stop and cleanup.* Stop ends the demo and its child processes (`taskkill /T /F` on Windows). Cleanup stops the demo and deletes its sandbox folder; it needs confirmation too. Stopping the engine stops every running demo.
+* *Limit.* Install commands run the demo's own install scripts, as any `npm install` does. That is why the commands are shown before you confirm. A later version can add `--ignore-scripts` as an option.
+
+== Engine API
+
+[cols="2,3"]
+|===
+|Endpoint |Purpose
+
+|`GET /v1/libraries/{id}/demo`
+|The plan: availability, reason, sandbox folder, and the exact commands in order. Runs nothing.
+
+|`POST /v1/libraries/{id}/demo-start`
+|Starts the demo in the background. Needs `{"confirm": true}`; otherwise 428 with the plan.
+
+|`GET /v1/demos/{id}/status`
+|Status (`idle`, `fetching`, `installing`, `starting`, `running`, `failed`, `stopped`), URL, sandbox, and recent log lines.
+
+|`GET /v1/demos`
+|Known demos, including sandboxes left from earlier runs.
+
+|`POST /v1/demos/{id}/stop`
+|Stops the demo.
+
+|`POST /v1/demos/{id}/cleanup`
+|Stops the demo and deletes its sandbox. Needs `{"confirm": true}`.
+|===
+
+== CLI
+
+[source,text]
+----
+libtoolbox demo plan <id>          show the commands; runs nothing
+libtoolbox demo start <id>         print the commands; runs them only with --yes
+libtoolbox demo status <id>        status, URL, and log
+libtoolbox demo stop <id>          stop the demo
+libtoolbox demo clean <id> --yes   stop it and delete its sandbox
+libtoolbox demo list               demos that were fetched
+----
+
+When a start reaches `running`, the CLI opens the demo URL in the default browser.

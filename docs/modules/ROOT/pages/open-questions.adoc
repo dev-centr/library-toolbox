@@ -2,7 +2,7 @@
 :description: Decisions the owner has to make before Library Toolbox moves past the scaffold.
 
 [arabic]
-. *Name and repo.* Working name is Library Toolbox, repo `dev-centr/library-toolbox`, engine command `libtoolbox`. Approve or rename; the GitHub repository is not created.
+. *Name and repo.* Decided 2026-12-14: the name is Library Toolbox, a browser for libraries only. Repo `dev-centr/library-toolbox`, engine command `libtoolbox`. The GitHub repository is not created.
 . *Who builds the PackageHub catalog API and database?* The proposed contract is in xref:packagehub-integration.adoc[PackageHub integration]. Until it exists the app runs on the bundled sample.
 . *Curation or submissions?* One curated set, or authors submit libraries to shelves (and who approves).
 . *Demo hosting.* Assumed to be a PackageHub feature. Library Toolbox only links to demos.
@@ -14,3 +14,13 @@
 . *Install behavior.* Copy-only (now), or also run the install in a chosen project folder after a confirmation.
 . *Docs hub.* Register this component in the DevCentr docs hub playbook once the repo exists.
 . *Approvals pending.* Creating the repository, pushing, tagging, publishing a release, building and installing the installer.
+
+== Added 2026-12-14
+
+[arabic, start=13]
+. *Screenshots.* Pretext and Scrollama have no official screenshot in their repos or docs (Pretext's `og-image.png` is a title card, Scrollama's `docs/logo.png` is a logo), so their screenshot lists are empty. Should authors supply screenshots through PackageHub registration?
+. *Pretext demo.* Its demo site is built and served with Bun, which is not installed here, and its start script binds `0.0.0.0`. No runnable demo is declared for it yet.
+. *D demos.* Fluid's tour and DlangUI's examples open native windows, not a local web page. The demo runner opens a loopback URL, so D demos need a different "run and watch" mode.
+. *Install scripts.* Demo installs run the package's own install scripts after confirmation. Offer an option to skip them?
+. *Demo inside the app.* Demos open in the default browser. Should the desktop app also show them in its own window?
+. *Ibex change.* The Start menu and Installed apps change is on ibex-install-builder branch `agent/nsis-start-menu`, not merged. The installer built here uses a local ibex built from that branch.

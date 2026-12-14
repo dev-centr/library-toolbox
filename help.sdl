@@ -41,6 +41,11 @@ command "libtoolbox" {
             content "libtoolbox sync\n\nReads the built-in catalog and any *.sdl files in <state dir>/catalogs/ again. Warnings about files that did not parse go to stderr."
         }
 
+        section "demo" {
+            summary "Show, run, stop, or remove a component library's demo on this machine"
+            content "libtoolbox demo plan <id>\n\nlibtoolbox demo start <id> [--yes]\n\nlibtoolbox demo status <id>\n\nlibtoolbox demo stop <id>\n\nlibtoolbox demo clean <id> --yes\n\nlibtoolbox demo list\n\n\n\n`plan` prints the exact commands and the sandbox folder and runs nothing. `start` prints the same commands and runs them only with `--yes`. The demo is fetched into <state dir>/demos/<id>/ and served on 127.0.0.1; when it runs, the browser opens it. `clean` needs `--yes` because it deletes the sandbox folder."
+        }
+
         section "engine" {
             summary "Run, check, or stop the engine"
             content "libtoolbox engine run\nlibtoolbox engine status [-json]\nlibtoolbox engine stop\n\n`engine run` keeps the engine in this terminal. Any other command starts it in the background when it is not running. Closing the desktop app or a terminal stops nothing."

@@ -33,7 +33,7 @@ cd desktop; pnpm install; cargo tauri dev
 
 == Usage
 
-`libtoolbox list`, `show <id>`, `save <id>`, `unsave <id>`, `sync`, `engine`. Run `libtoolbox --help` for the options. The engine starts by itself and keeps running when you close the window.
+`libtoolbox list`, `show <id>`, `save <id>`, `unsave <id>`, `sync`, `demo`, `engine`. Run `libtoolbox --help` for the options. The engine starts by itself and keeps running when you close the window.
 
 == Documentation
 

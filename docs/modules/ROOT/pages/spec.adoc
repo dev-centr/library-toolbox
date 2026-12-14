@@ -1,7 +1,7 @@
 = Product spec
 :description: What Library Toolbox is for, who uses it, what it does, and where each piece of work lives.
 
-Status: draft for the owner to review. Names, scope, and the items in xref:open-questions.adoc[Open questions] are not final.
+Status: realigned on 2026-12-14. Library Toolbox keeps its name and is a desktop browser for libraries only. See xref:product-map.adoc[Product map] for the products around it.
 
 == Purpose
 
@@ -40,7 +40,9 @@ Developers choose libraries by searching, reading three blog posts, and opening 
 === Version 0.1 (this scaffold)
 
 * Browse ecosystems, shelves, and libraries; search by name, summary, or tag.
-* Library details: summary, repository, homepage, license, install command for each package tool, demo and screenshot links, and related libraries (wraps, wrapped by, alternative, companion, successor).
+* Library details: summary, repository, homepage, license, install command for each package tool, demo and example-site links, a screenshot gallery, and related libraries (wraps, wrapped by, alternative, companion, successor).
+* Local demo runner for component libraries, after confirmation (xref:demo-runner.adoc[Local demo runner]).
+* More than one ecosystem: Web (JS/TS) and D (DUB) in the seed catalog.
 * My toolbox: save and unsave; the list survives restarts and is shared by the window and the CLI.
 * Copy an install command (the app never runs installs).
 * Light and dark themes following the system, with a switch.
@@ -58,7 +60,7 @@ Developers choose libraries by searching, reading three blog posts, and opening 
 === Not in scope
 
 * Hosting demos or registering libraries (PackageHub).
-* Running arbitrary scripts from library metadata.
+* Running commands that the catalog does not declare, or running anything without an explicit confirmation.
 * Accounts or sign-in in version 0.x. Nothing is sent anywhere except catalog and registry reads.
 
 == Screens
@@ -90,7 +92,7 @@ UX defaults applied: no sign-in or tabbed auth; a visible theme switch; the back
 
 == Engine and UI boundary
 
-The engine is the product; the window is one client (house rule: a headless engine owns state, clients are thin).
+The desktop window is the product. The engine owns state and the CLI and window are thin clients of it (house rule: a headless engine owns state, clients are thin). The CLI is kept because it can install libraries, automate installs, and register a repository on disk with PackageHub.
 
 [cols="1,2,2"]
 |===

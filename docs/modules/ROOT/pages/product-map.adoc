@@ -1,0 +1,48 @@
+= Product map
+:description: The products around Library Toolbox, what each one does, and how they link to each other.
+
+Status: decided by Ryan on 2026-12-14. This page is short on purpose.
+
+== Who does what
+
+[cols="1,2,2"]
+|===
+|Product |What it is |Where it lives
+
+|*Library Toolbox*
+|A desktop browser for *libraries only*: the developer's virtual toolbox of things to build with. Cards, details pages with screenshots and example sites, My toolbox, and a local demo runner for component libraries. The desktop app is the product. The `libtoolbox` CLI is kept for installing libraries, automating installs, running demos from scripts, and registering a repository on disk with PackageHub.
+|`dev-centr/library-toolbox`
+
+|*Library Store*
+|The web catalog of libraries on PackageHub: the same libraries, shelves, screenshots, and demos, in a browser.
+|`https://packagehub.dev`
+
+|*Package Publish* (CLI `pkgpub`)
+|A separate desktop app for authors who publish packages. It coordinates with DevCentr for publishing management and status. Planned, not built.
+|`https://packagehub.dev` (publisher area)
+
+|*Release broker*
+|The service that carries out releases and reports their status to publishers.
+|`dev-centr/packagehub`, `apps/release-broker`
+
+|*App Store* (future)
+|A separate, traditional store for *finished apps*. It shares some implementation with the Library Store but is its own product. Out of scope for now.
+|Not decided
+|===
+
+== How they link
+
+* Library Toolbox reads the catalog from the PackageHub catalog API (see the PackageHub docs, *Catalog API*). Until that API exists, it uses the bundled seed catalog.
+* Library Toolbox links each library to its Library Store page on `https://packagehub.dev` when the catalog gives one.
+* The Library Store and the future App Store link to each other, so a visitor who wants the other kind of experience can switch.
+* Package Publish and `pkgpub` talk to the release broker for publishing and status.
+* PackageHub uses DevCentr accounts. When a user signs in, PackageHub sends them to DevCentr's login flow. No auth work is done yet.
+
+== Hosting
+
+Everything is hosted on `packagehub.dev`. There are no `devcentr.org` subdomains and no redirects from them.
+
+== Scope rules
+
+* Library Toolbox and the Library Store list libraries, not finished apps.
+* The local demo runner runs demos of component libraries only. Full apps belong to the future App Store.

@@ -15,6 +15,7 @@ import std.string : startsWith, strip, toLower;
 import std.uri : decodeComponent;
 
 import libtoolbox.catalog;
+import libtoolbox.demo;
 import libtoolbox.httpd;
 import libtoolbox.model;
 import libtoolbox.paths;
@@ -76,6 +77,7 @@ final class Engine
 	private ushort port_;
 	private bool stop_;
 	private Object lock_;
+	private DemoManager demos_;
 
 	this(ushort port)
 	{
@@ -83,6 +85,7 @@ final class Engine
 		port_ = port;
 		cat_ = loadAll();
 		saved_ = new SavedStore();
+		demos_ = new DemoManager();
 	}
 
 	bool stopRequested()
@@ -146,6 +149,19 @@ final class Engine
 					return o is null ? "" : o.name;
 				}));
 		}
+		if (rest == ["demos"])
+			return ok(demos_.list());
+		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo")
+		{
+			auto l = cat_.find(rest[1]);
+			if (l is null)
+				return err(404, "not-found", "no library with id " ~ rest[1]);
+			auto plan = planJson(l.id, l.demoRun);
+			plan["state"] = demos_.status(l.id);
+			return ok(plan);
+		}
+		if (rest.length == 3 && rest[0] == "demos" && rest[2] == "status")
+			return ok(demos_.status(rest[1]));
 		if (rest == ["saved"])
 		{
 			JSONValue[] a;
@@ -173,6 +189,43 @@ final class Engine
 			j["changed"] = changed;
 			return ok(j);
 		}
+		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo-start")
+		{
+			auto l = cat_.find(rest[1]);
+			if (l is null)
+				return err(404, "not-found", "no library with id " ~ rest[1]);
+			if (!validLibraryId(l.id))
+				return err(400, "bad-id", "library id cannot be used as a folder name");
+			auto why = validateDemo(l.demoRun);
+			if (why.length)
+				return err(409, "no-demo", why);
+			if (!confirmed(r.body_))
+			{
+				auto plan = planJson(l.id, l.demoRun);
+				auto e = err(428, "confirmation-required", "Nothing ran. Confirm the commands first, then send {\"confirm\": true}.");
+				auto j = parseJSON(e.body_);
+				j["plan"] = plan;
+				return Response(428, j.toString);
+			}
+			auto busy = demos_.start(l.id, l.demoRun);
+			if (busy.length)
+				return err(409, "busy", busy);
+			return Response(202, demos_.status(l.id).toString);
+		}
+		if (rest.length == 3 && rest[0] == "demos" && rest[2] == "stop")
+		{
+			if (!validLibraryId(rest[1]))
+				return err(400, "bad-id", "bad demo id");
+			return ok(demos_.stop(rest[1]));
+		}
+		if (rest.length == 3 && rest[0] == "demos" && rest[2] == "cleanup")
+		{
+			if (!validLibraryId(rest[1]))
+				return err(400, "bad-id", "bad demo id");
+			if (!confirmed(r.body_))
+				return err(428, "confirmation-required", "Cleanup deletes the sandbox folder. Send {\"confirm\": true}.");
+			return ok(demos_.cleanup(rest[1]));
+		}
 		if (rest == ["sync"])
 		{
 			cat_ = loadAll();
@@ -180,6 +233,7 @@ final class Engine
 		}
 		if (rest == ["engine", "stop"])
 		{
+			demos_.stopAll();
 			stop_ = true;
 			return ok(JSONValue(["stopping": true]));
 		}
@@ -255,6 +309,23 @@ private string decodeSafe(string s)
 		return s;
 }
 
+/// True when the JSON body has "confirm": true.
+private bool confirmed(string body_)
+{
+	if (!body_.strip.length)
+		return false;
+	try
+	{
+		auto j = parseJSON(body_);
+		if (j.type != JSONType.object)
+			return false;
+		auto c = "confirm" in j;
+		return c !is null && c.type == JSONType.true_;
+	}
+	catch (Exception)
+		return false;
+}
+
 /// Serve until `engine.stopRequested`. Blocks. Writes `engine.json` while up.
 void serve(Engine engine, ushort port)
 {
@@ -271,6 +342,7 @@ void serve(Engine engine, ushort port)
 	write(info, j.toPrettyString ~ "\n");
 	scope (exit)
 	{
+		engine.demos_.stopAll();
 		if (exists(info))
 			remove(info);
 		listener.close();

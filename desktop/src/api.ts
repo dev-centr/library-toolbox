@@ -52,6 +52,42 @@ export interface LibraryDetail extends Omit<LibraryCard, "registries"> {
   screenshots: Link[];
   examples: Link[];
   related: RelatedLibrary[];
+  demoRun: DemoRunInfo | null;
+}
+
+export interface DemoRunInfo {
+  kind: string;
+  fetch: string;
+  runnable: boolean;
+  reason: string;
+}
+
+export interface DemoStep {
+  cwd: string;
+  command: string;
+}
+
+export interface DemoPlan {
+  id: string;
+  available: boolean;
+  reason: string;
+  sandbox: string;
+  fetched: boolean;
+  steps: DemoStep[];
+  note: string;
+  state: DemoState;
+}
+
+export interface DemoState {
+  id: string;
+  status: "idle" | "fetching" | "installing" | "starting" | "running" | "failed" | "stopped";
+  message: string;
+  port: number;
+  url: string;
+  sandbox: string;
+  fetched: boolean;
+  startedAt?: string;
+  log: string[];
 }
 
 export interface CollectionInfo {
@@ -125,6 +161,11 @@ export const api = {
   save: (id: string) => call<{ saved: boolean }>("POST", `/v1/libraries/${q(id)}/save`, {}),
   unsave: (id: string) => call<{ saved: boolean }>("POST", `/v1/libraries/${q(id)}/unsave`, {}),
   sync: () => call<EngineInfo>("POST", "/v1/sync", {}),
+  demoPlan: (id: string) => call<DemoPlan>("GET", `/v1/libraries/${q(id)}/demo`),
+  demoStatus: (id: string) => call<DemoState>("GET", `/v1/demos/${q(id)}/status`),
+  demoStart: (id: string) => call<DemoState>("POST", `/v1/libraries/${q(id)}/demo-start`, { confirm: true }),
+  demoStop: (id: string) => call<DemoState>("POST", `/v1/demos/${q(id)}/stop`, {}),
+  demoClean: (id: string) => call<DemoState>("POST", `/v1/demos/${q(id)}/cleanup`, { confirm: true }),
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   appInfo: () => invoke<AppInfo>("app_info"),
   checkUpdate: () => invoke<UpdateStatus>("update_check"),

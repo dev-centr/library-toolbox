@@ -7,7 +7,7 @@ import std.file : exists, readText;
 import std.json;
 import std.path : buildPath;
 import std.process : Config, spawnProcess;
-import std.stdio : File, stderr, stdin, stdout, writeln, writefln;
+import std.stdio : File, stderr, stdin, stdout, write, writeln, writefln;
 import std.string : leftJustify;
 
 import libtoolbox.engine : Engine, serve;
@@ -42,6 +42,7 @@ private struct Opts
 	bool saved;
 	bool json;
 	bool listen;
+	bool yes;
 }
 
 private Opts parseOpts(string[] args)
@@ -79,6 +80,10 @@ private Opts parseOpts(string[] args)
 		case "-listen":
 		case "--listen":
 			o.listen = true;
+			break;
+		case "-y":
+		case "--yes":
+			o.yes = true;
 			break;
 		default:
 			if (a.length > 1 && a[0] == '-')
@@ -119,6 +124,8 @@ int run(string[] args)
 		return saveCmd(cmd, o);
 	case "sync":
 		return sync(o);
+	case "demo":
+		return demoCmd(o);
 	default:
 		throw new UsageException("unknown command " ~ cmd ~ ". Run `libtoolbox ?` to see the commands.");
 	}
@@ -320,4 +327,158 @@ private int sync(Opts o)
 	foreach (w; j["warnings"].array)
 		stderr.writeln("warning: ", w.str);
 	return 0;
+}
+
+private void printPlan(JSONValue plan)
+{
+	if (!plan["available"].boolean)
+	{
+		writeln("No runnable demo: ", plan["reason"].str);
+		return;
+	}
+	writeln("Sandbox: ", plan["sandbox"].str);
+	writeln("Commands, in order:");
+	foreach (st; plan["steps"].array)
+		writeln("  ", st["command"].str, "    (in ", st["cwd"].str, ")");
+	writeln(plan["note"].str);
+}
+
+private void printState(JSONValue st)
+{
+	write(st["id"].str, ": ", st["status"].str);
+	if ("url" in st && st["url"].str.length)
+		write("  ", st["url"].str);
+	writeln();
+	if ("message" in st && st["message"].str.length)
+		writeln("  ", st["message"].str);
+}
+
+private void openBrowser(string url)
+{
+	import std.process : spawnProcess;
+
+	try
+	{
+		version (Windows)
+			spawnProcess(["rundll32.exe", "url.dll,FileProtocolHandler", url]);
+		else version (OSX)
+			spawnProcess(["open", url]);
+		else
+			spawnProcess(["xdg-open", url]);
+	}
+	catch (Exception e)
+		stderr.writeln("Could not open the browser: ", e.msg, ". Open ", url, " yourself.");
+}
+
+/// demo plan|start|status|stop|clean|list
+private int demoCmd(Opts o)
+{
+	import core.thread : Thread;
+	import core.time : msecs;
+
+	if (!o.positional.length)
+		throw new UsageException("demo needs plan, start, status, stop, clean, or list");
+	auto sub = o.positional[0];
+	if (sub == "list")
+	{
+		auto j = api("GET", "/v1/demos");
+		if (o.json)
+			writeln(j.toPrettyString);
+		else if (!j["demos"].array.length)
+			writeln("No demos have been fetched.");
+		else
+			foreach (d; j["demos"].array)
+				printState(d);
+		return 0;
+	}
+	if (o.positional.length != 2)
+		throw new UsageException("demo " ~ sub ~ " needs one library id");
+	auto id = enc(o.positional[1]);
+	if (sub == "plan")
+	{
+		auto j = api("GET", "/v1/libraries/" ~ id ~ "/demo");
+		if (o.json)
+			writeln(j.toPrettyString);
+		else
+		{
+			printPlan(j);
+			if (j["available"].boolean)
+				writeln("Run ", "`", "libtoolbox demo start ", o.positional[1], " --yes", "`", " to run these commands.");
+		}
+		return j["available"].boolean ? 0 : 1;
+	}
+	if (sub == "status")
+	{
+		auto j = api("GET", "/v1/demos/" ~ id ~ "/status");
+		if (o.json)
+			writeln(j.toPrettyString);
+		else
+		{
+			printState(j);
+			foreach (l; j["log"].array)
+				writeln(l.str);
+		}
+		return 0;
+	}
+	if (sub == "stop")
+	{
+		printState(api("POST", "/v1/demos/" ~ id ~ "/stop", "{}"));
+		return 0;
+	}
+	if (sub == "clean" || sub == "cleanup")
+	{
+		if (!o.yes)
+		{
+			writeln("Nothing was deleted. ", "`", "libtoolbox demo clean ", o.positional[1], " --yes", "`",
+					" stops the demo and deletes its sandbox folder.");
+			return 1;
+		}
+		printState(api("POST", "/v1/demos/" ~ id ~ "/cleanup", "{\"confirm\": true}"));
+		return 0;
+	}
+	if (sub == "start")
+	{
+		auto plan = api("GET", "/v1/libraries/" ~ id ~ "/demo");
+		if (!o.json)
+			printPlan(plan);
+		if (!plan["available"].boolean)
+			return 1;
+		if (!o.yes)
+		{
+			writeln("\nNothing ran. Add --yes to confirm and run these commands.");
+			return 1;
+		}
+		ensureEngine();
+		auto r = call(httpPort(), "POST", "/v1/libraries/" ~ id ~ "/demo-start", "{\"confirm\": true}");
+		auto j = parseJSON(r.body_);
+		if (r.status != 200 && r.status != 202)
+			throw new UsageException("error" in j ? j["error"]["message"].str : "the engine refused to start the demo");
+		foreach (_; 0 .. 600)
+		{
+			Thread.sleep(500.msecs);
+			j = api("GET", "/v1/demos/" ~ id ~ "/status");
+			auto st = j["status"].str;
+			if (st == "running" || st == "failed" || st == "stopped")
+				break;
+		}
+		if (o.json)
+			writeln(j.toPrettyString);
+		else
+		{
+			printState(j);
+			if (j["status"].str != "running")
+				foreach (l; j["log"].array)
+					writeln(l.str);
+		}
+		if (j["status"].str == "running")
+		{
+			if (!o.json)
+				writeln("Stop it with ", "`", "libtoolbox demo stop ", o.positional[1], "`", "; remove its files with ",
+						"`", "libtoolbox demo clean ", o.positional[1], " --yes", "`", ".");
+			openBrowser(j["url"].str);
+			return 0;
+		}
+		return 1;
+	}
+	throw new UsageException("demo needs plan, start, status, stop, clean, or list");
 }

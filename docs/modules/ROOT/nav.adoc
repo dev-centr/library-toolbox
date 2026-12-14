@@ -1,5 +1,7 @@
 * xref:index.adoc[Library Toolbox]
 * xref:spec.adoc[Product spec]
+* xref:product-map.adoc[Product map]
+* xref:demo-runner.adoc[Local demo runner]
 * xref:api-v1.adoc[Engine API v1]
 * xref:packagehub-integration.adoc[PackageHub integration]
 * xref:installer-and-release.adoc[Installer and release]

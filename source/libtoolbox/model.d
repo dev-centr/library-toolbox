@@ -26,6 +26,22 @@ struct Related
 	string note;
 }
 
+/// How to run a library's demo or example locally (catalog tag demo-run).
+struct DemoRun
+{
+	bool present;
+	string kind = "component"; /// only "component" runs in Library Toolbox
+	string fetch = "git"; /// git (pinned commit) or npm-create
+	string repo;
+	string ref_; /// pinned commit id
+	string create; /// npm-create command
+	string dir; /// working folder inside the fetched source
+	string[] install;
+	string run; /// dev command; {port} is replaced with a free loopback port
+	string serve; /// folder of plain files the engine serves itself instead of a run command
+	string openPath; /// path to open, default /
+}
+
 /// One library card and its details page.
 struct Library
 {
@@ -47,6 +63,7 @@ struct Library
 	Link[] screenshots;
 	Link[] examples;
 	Related[] related;
+	DemoRun demoRun;
 }
 
 /// An ecosystem groups libraries by the kind of developer work (web JS/TS, D, Rust, ...).
@@ -114,6 +131,20 @@ JSONValue detailJson(const Library l, bool saved, scope string delegate(string) 
 	j["demos"] = linkArray(l.demos);
 	j["screenshots"] = linkArray(l.screenshots);
 	j["examples"] = linkArray(l.examples);
+	if (l.demoRun.present)
+	{
+		import libtoolbox.demo : validateDemo;
+
+		JSONValue o = JSONValue.emptyObject;
+		o["kind"] = l.demoRun.kind;
+		o["fetch"] = l.demoRun.fetch;
+		auto why = validateDemo(l.demoRun);
+		o["runnable"] = why.length == 0;
+		o["reason"] = why;
+		j["demoRun"] = o;
+	}
+	else
+		j["demoRun"] = JSONValue(null);
 	JSONValue[] rel;
 	foreach (r; l.related)
 	{

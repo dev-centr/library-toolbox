@@ -168,7 +168,7 @@ Response call(ushort port, string method, string path, string body_ = "", string
 	auto s = new TcpSocket();
 	scope (exit)
 		s.close();
-	s.setOption(SocketOptionLevel.SOCKET, SocketOption.RCVTIMEO, 10.seconds);
+	s.setOption(SocketOptionLevel.SOCKET, SocketOption.RCVTIMEO, 180.seconds);
 	s.connect(new InternetAddress("127.0.0.1", port));
 	auto req = method ~ " " ~ path ~ " HTTP/1.1\r\nHost: 127.0.0.1:" ~ port.to!string ~ "\r\n"
 		~ clientHeader ~ ": " ~ clientName ~ "\r\n"

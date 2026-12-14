@@ -4,6 +4,7 @@ import type { Component } from "solid-js";
 import { api, type LibraryDetail, type RegistryDetail } from "~/api";
 import { back, go, toggleSaved, version } from "~/store";
 import { ArrowLeftIcon, CopyIcon, ExternalIcon, StarIcon } from "./Icons";
+import { DemoRunner } from "./DemoRunner";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -115,25 +116,65 @@ const Body: Component<{ lib: LibraryDetail }> = (props) => (
       </CardContent>
     </Card>
 
+    <Show when={props.lib.screenshots.length > 0}>
+      <Card>
+        <CardHeader>
+          <CardTitle>Screenshots</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <For each={props.lib.screenshots}>
+              {(shot) => (
+                <figure class="flex flex-col gap-1">
+                  <button
+                    type="button"
+                    class="overflow-hidden rounded-md border bg-muted"
+                    onClick={() => api.openUrl(shot.url)}
+                    title="Open the image in the browser"
+                  >
+                    <img src={shot.url} alt={shot.label || `Screenshot of ${props.lib.name}`} loading="lazy" class="h-auto w-full object-contain" />
+                  </button>
+                  <Show when={shot.label}>
+                    <figcaption class="text-sm text-muted-foreground">{shot.label}</figcaption>
+                  </Show>
+                </figure>
+              )}
+            </For>
+          </div>
+        </CardContent>
+      </Card>
+    </Show>
+
     <Card>
       <CardHeader>
-        <CardTitle>Demos and screenshots</CardTitle>
+        <CardTitle>Demos and example sites</CardTitle>
       </CardHeader>
       <CardContent class="flex flex-col gap-2">
         <Show
-          when={props.lib.demos.length + props.lib.screenshots.length + props.lib.examples.length > 0}
+          when={props.lib.demos.length + props.lib.examples.length > 0}
           fallback={
             <p class="text-muted-foreground">
-              No demos or screenshots are listed yet. Authors can register a library and its demos on PackageHub.
+              No demos or example sites are listed yet. Authors can register a library and its demos on PackageHub.
             </p>
           }
         >
-          <For each={[...props.lib.demos, ...props.lib.examples]}>
-            {(l) => <ExternalLink url={l.url} label={l.label} />}
-          </For>
+          <Show when={props.lib.demos.length > 0}>
+            <p class="text-sm font-medium">Demos</p>
+            <div class="flex flex-wrap gap-2">
+              <For each={props.lib.demos}>{(l) => <ExternalLink url={l.url} label={l.label || "Demo"} />}</For>
+            </div>
+          </Show>
+          <Show when={props.lib.examples.length > 0}>
+            <p class="text-sm font-medium">Example sites</p>
+            <div class="flex flex-wrap gap-2">
+              <For each={props.lib.examples}>{(l) => <ExternalLink url={l.url} label={l.label || "Example"} />}</For>
+            </div>
+          </Show>
         </Show>
       </CardContent>
     </Card>
+
+    <DemoRunner lib={props.lib} />
 
     <Show when={props.lib.related.length > 0}>
       <Card>

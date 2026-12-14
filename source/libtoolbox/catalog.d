@@ -99,6 +99,29 @@ private Link parseLink(Tag t)
 			t.values.length > 1 ? valueString(t.values[1]) : "");
 }
 
+/// Parse a demo-run tag: attributes kind, fetch, repo, ref, create, dir, serve, open; children install and run.
+private DemoRun parseDemoRun(Tag t)
+{
+	DemoRun d;
+	d.present = true;
+	d.kind = attr(t, "kind", "component");
+	d.fetch = attr(t, "fetch", "git");
+	d.repo = attr(t, "repo");
+	d.ref_ = attr(t, "ref");
+	d.create = attr(t, "create");
+	d.dir = attr(t, "dir");
+	d.serve = attr(t, "serve");
+	d.openPath = attr(t, "open");
+	foreach (k; t.all.tags)
+	{
+		if (k.name == "install")
+			d.install ~= firstValue(k);
+		else if (k.name == "run")
+			d.run = firstValue(k);
+	}
+	return d;
+}
+
 /// Parse one SDL catalog document. Unknown tags are ignored so a newer file still loads.
 Catalog parseCatalog(string text, string provider, string filename = "catalog.sdl")
 {
@@ -181,6 +204,9 @@ Catalog parseCatalog(string text, string provider, string filename = "catalog.sd
 					break;
 				case "example":
 					l.examples ~= parseLink(k);
+					break;
+				case "demo-run":
+					l.demoRun = parseDemoRun(k);
 					break;
 				case "related":
 					l.related ~= Related(firstValue(k), attr(k, "relation", "companion"), attr(k, "note"));
