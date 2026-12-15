@@ -648,8 +648,9 @@ private void killTree(Pid p)
 		else
 		{
 			import core.sys.posix.signal : SIGTERM;
+			import std.process : kill;
 
-			p.kill(SIGTERM);
+			kill(p, SIGTERM);
 			wait(p);
 		}
 	}

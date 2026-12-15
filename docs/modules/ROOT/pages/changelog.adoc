@@ -11,6 +11,7 @@ First release, version 0.1.0. It ships everything since the 2026-12-05 scaffold 
 * Library Toolbox is submitted to winget as `DevCentr.LibraryToolbox` (`winget install DevCentr.LibraryToolbox` once the winget-pkgs pull request is merged). Later tags update the winget manifest with `wingetcreate` when the `WINGET_TOKEN` secret is available.
 * The root `VERSION` file is now the one version source. The engine reads it at build time for `--version`, `/v1/engine`, and About; `scripts/stamp-version.ps1` copies it into the desktop and installer manifests, and release CI fails when the tag or a manifest disagrees with it.
 * `packaging/installer.kdl` declares `app-kind gui`, the Ibex key that decides the Start menu shortcut.
+* Fixed the engine build on Linux and macOS: the demo runner stopped a demo with a method that does not exist there (`Pid.kill`); it now calls `std.process.kill`.
 * Release CI builds Ibex from a pinned `ibex-install-builder` commit instead of downloading an older Ibex release.
 * `pnpm install` no longer runs with a frozen lockfile in CI or in `scripts/build-payload.ps1`.
 
