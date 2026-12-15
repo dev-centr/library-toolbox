@@ -2,7 +2,7 @@
   "name": "library-toolbox-desktop",
   "private": true,
   "packageManager": "pnpm@11.22.0",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "Library Toolbox desktop: a thin Tauri v2 + SolidJS client of the Library Toolbox engine.",
   "scripts": {

@@ -3,7 +3,7 @@
 // copies this file and contract.kdl into dist/payload/ next to the staged app and runs ibex there.
 installer {
     name "Library Toolbox"
-    version "0.1.0"
+    version "0.2.0"
     id "org.devcentr.LibraryToolbox"
     publisher "DevCentr"
     description "Browse and pick the libraries developers reach for in each ecosystem."

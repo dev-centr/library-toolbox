@@ -1,7 +1,9 @@
 = Changelog
 :toclevels: 3
 
-== Unreleased
+== 2026-12-15
+
+Release 0.2.0: demos open inside Library Toolbox, Library Toolbox opens libraries from PackageHub links, and the engine answers parallel requests reliably.
 
 === Open libraries from PackageHub links
 

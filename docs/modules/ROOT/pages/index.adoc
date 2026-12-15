@@ -7,7 +7,7 @@ The catalog comes from xref:packagehub-integration.adoc[PackageHub]. A small bun
 
 [NOTE]
 ====
-Status: 0.1.0, the first release (2026-12-15), Windows x64 only. The engine, CLI, loopback API, and desktop shell run against the bundled sample catalog. The PackageHub provider is waiting on decisions listed in xref:open-questions.adoc[Open questions]. See xref:installer-and-release.adoc[Installer and release] for the installer and winget.
+Status: 0.2.0 (2026-12-15), Windows x64 only; 0.1.0 was the first release. The engine, CLI, loopback API, and desktop shell run against the bundled sample catalog. The PackageHub provider is waiting on decisions listed in xref:open-questions.adoc[Open questions]. See xref:installer-and-release.adoc[Installer and release] for the installer and winget.
 ====
 
 == Parts
