@@ -27,6 +27,10 @@ collection "d-gui" ecosystem="d" name="GUI toolkits" {
 	summary "Build graphical interfaces in D."
 }
 
+collection "web-components" ecosystem="web" name="Component libraries" {
+	summary "GUI component libraries whose components can be shown in the in-app demo view."
+}
+
 library "pretext" name="Pretext" ecosystem="web" collections="text-layout" {
 	summary "Fast, accurate and comprehensive text measurement and layout."
 	repo "https://github.com/chenglou/pretext"
@@ -89,4 +93,30 @@ library "dlangui" name="DlangUI" ecosystem="d" collections="d-gui" {
 	tag "gui" "widgets" "cross-platform" "d"
 	registry "dub" name="dlangui"
 	screenshot "Widget example on Windows" "https://buggins.github.io/dlangui/screenshots/screenshot-example1-windows.png"
+}
+
+library "lcars-47" name="LCARS 47" ecosystem="web" collections="web-components" {
+	summary "Accessible LCARS web component library and design token system, with era themes."
+	repo "https://github.com/no42-org/lcars-47"
+	homepage "https://lcars-47.no42.org"
+	license "LGPL-3.0-or-later"
+	tag "web-components" "lit" "design-tokens" "theme" "lcars"
+	registry "npm" name="@no42-org/lcars-47"
+	demo-view ecosystem="web-components" repo="https://github.com/no42-org/lcars-47.git" ref="43fa52ca0832bd015badf9193b25412e0aa5c12f" {
+		install "npm ci --ignore-scripts"
+		build "npm run build"
+		build "npm run build -- --mode iife"
+		script "dist/lcars.iife.js"
+		style "dist/lcars.css"
+	}
+}
+
+library "dui" name="DUI" ecosystem="d" collections="d-gui" {
+	summary "App-kit on top of Dew: desktop components, state helpers, and light and dark theme tokens for D."
+	repo "https://github.com/dlang-supplemental/dui"
+	homepage "https://github.com/dlang-supplemental/dui#readme"
+	license "BSL-1.0"
+	tag "gui" "components" "dew" "theme" "d"
+	registry "dub" name="dui"
+	demo-view ecosystem="dui" repo="https://github.com/dlang-supplemental/dui.git" ref="777c98aa19dda213b0b528d3d377277ee61253df"
 }

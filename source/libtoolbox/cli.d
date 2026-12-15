@@ -353,23 +353,6 @@ private void printState(JSONValue st)
 		writeln("  ", st["message"].str);
 }
 
-private void openBrowser(string url)
-{
-	import std.process : spawnProcess;
-
-	try
-	{
-		version (Windows)
-			spawnProcess(["rundll32.exe", "url.dll,FileProtocolHandler", url]);
-		else version (OSX)
-			spawnProcess(["open", url]);
-		else
-			spawnProcess(["xdg-open", url]);
-	}
-	catch (Exception e)
-		stderr.writeln("Could not open the browser: ", e.msg, ". Open ", url, " yourself.");
-}
-
 /// demo plan|start|status|stop|clean|list
 private int demoCmd(Opts o)
 {
@@ -475,7 +458,9 @@ private int demoCmd(Opts o)
 			if (!o.json)
 				writeln("Stop it with ", "`", "libtoolbox demo stop ", o.positional[1], "`", "; remove its files with ",
 						"`", "libtoolbox demo clean ", o.positional[1], " --yes", "`", ".");
-			openBrowser(j["url"].str);
+			if (!o.json)
+				writeln("The demo is served on ", j["url"].str,
+					". Open it inside the Library Toolbox desktop app, on the library's details page.");
 			return 0;
 		}
 		return 1;

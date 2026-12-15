@@ -122,6 +122,29 @@ private DemoRun parseDemoRun(Tag t)
 	return d;
 }
 
+/// Parse a demo-view tag: attributes ecosystem, repo, ref; children install, build, script, module, style.
+private DemoView parseDemoView(Tag t)
+{
+	DemoView d;
+	d.present = true;
+	d.ecosystem = attr(t, "ecosystem", "web-components");
+	d.repo = attr(t, "repo");
+	d.ref_ = attr(t, "ref");
+	foreach (k; t.all.tags)
+	{
+		if (k.name == "install")
+			d.install ~= firstValue(k);
+		else if (k.name == "build")
+			d.build ~= firstValue(k);
+		else if (k.name == "script")
+			d.scripts ~= firstValue(k);
+		else if (k.name == "module")
+			d.modules ~= firstValue(k);
+		else if (k.name == "style")
+			d.styles ~= firstValue(k);
+	}
+	return d;
+}
 /// Parse one SDL catalog document. Unknown tags are ignored so a newer file still loads.
 Catalog parseCatalog(string text, string provider, string filename = "catalog.sdl")
 {
@@ -207,6 +230,9 @@ Catalog parseCatalog(string text, string provider, string filename = "catalog.sd
 					break;
 				case "demo-run":
 					l.demoRun = parseDemoRun(k);
+					break;
+				case "demo-view":
+					l.demoView = parseDemoView(k);
 					break;
 				case "related":
 					l.related ~= Related(firstValue(k), attr(k, "relation", "companion"), attr(k, "note"));

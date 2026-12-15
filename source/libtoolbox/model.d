@@ -42,6 +42,20 @@ struct DemoRun
 	string openPath; /// path to open, default /
 }
 
+/// How to prepare the in-app demo view for a component library (catalog tag demo-view).
+struct DemoView
+{
+	bool present;
+	string ecosystem; /// web-components or dui
+	string repo;
+	string ref_; /// pinned commit id
+	string[] install;
+	string[] build;
+	string[] scripts; /// built classic scripts, relative to the source root
+	string[] modules; /// built ES modules, relative to the source root
+	string[] styles; /// stylesheets, relative to the source root
+}
+
 /// One library card and its details page.
 struct Library
 {
@@ -64,6 +78,7 @@ struct Library
 	Link[] examples;
 	Related[] related;
 	DemoRun demoRun;
+	DemoView demoView;
 }
 
 /// An ecosystem groups libraries by the kind of developer work (web JS/TS, D, Rust, ...).
@@ -145,6 +160,19 @@ JSONValue detailJson(const Library l, bool saved, scope string delegate(string) 
 	}
 	else
 		j["demoRun"] = JSONValue(null);
+	if (l.demoView.present)
+	{
+		import libtoolbox.demoview : validateView;
+
+		JSONValue o = JSONValue.emptyObject;
+		o["ecosystem"] = l.demoView.ecosystem;
+		auto why = validateView(l.demoView);
+		o["available"] = why.length == 0;
+		o["reason"] = why;
+		j["demoView"] = o;
+	}
+	else
+		j["demoView"] = JSONValue(null);
 	JSONValue[] rel;
 	foreach (r; l.related)
 	{
