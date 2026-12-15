@@ -22,7 +22,8 @@ Tauri bundling is off (`bundle.active` is false); Ibex is the installer, per the
 
 * installs per user to `%LOCALAPPDATA%\Programs\LibraryToolbox` (no administrator prompt);
 * registers the `libtoolbox` command through the shared shim folder (path-mode shim), not by editing PATH;
-* writes `uninstall.exe` into the install folder. Run it, or run it with `/S` for a silent uninstall. It removes the install folder and the `libtoolbox` shim. There is no entry in Windows *Installed apps*, because the generated NSIS script does not register one;
+* writes `uninstall.exe` into the install folder. Run it, or run it with `/S` for a silent uninstall. It removes the install folder, the `libtoolbox` shim, the Start menu shortcut, and the Installed apps entry;
+* adds a Start menu shortcut to `LibraryToolbox.exe` and an entry in Windows *Installed apps* (per-user, `HKCU`), which the uninstaller removes. `start-menu-shortcut true` asks for the shortcut explicitly; with the Ibex default `auto`, Ibex adds it only when `exe` is a Windows GUI executable.
 * keeps user data (`saved.json`, user catalogs) in the state folder, outside the install, so an upgrade or uninstall never touches it.
 
 Ibex treats the folder that holds `installer.kdl` as the payload root, so `scripts/build-installer.ps1` copies both files into `dist/payload/` and runs `ibex build` there. Build the installer with `scripts/build-installer.ps1 -Plugin nsis`; the result is `dist/LibraryToolbox-windows-x64-setup.exe`. The script copies only the setup exe (or the zip) out of the Ibex output folder, not the shim helper files Ibex stages there. Local check without NSIS: `scripts/build-installer.ps1 -Plugin portable-zip` produces a zip of the payload.
