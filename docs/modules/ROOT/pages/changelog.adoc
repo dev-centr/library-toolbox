@@ -1,17 +1,17 @@
 = Changelog
 :toclevels: 3
 
-== 2026-12-15
-
-First release, version 0.1.0. It ships everything since the 2026-12-05 scaffold listed below.
+== Unreleased
 
 === Open libraries from PackageHub links
-
-Not part of 0.1.0; this lands in the next release.
 
 * Library Toolbox opens `libtoolbox://library/<ecosystem>/<id>` links from the PackageHub Library Store (https://packagehub.dev): it reads the library from the PackageHub catalog API and shows its install commands, versions and a download button (xref:deep-links.adoc[Deep links from PackageHub]).
 * The scheme is registered for the current user at startup on Windows and Linux, so the installer needs no change. A link clicked while the app is open goes to the open window.
 * New setting `LIBTOOLBOX_CATALOG_URL` for the catalog API base.
+
+== 2026-12-15
+
+First release, version 0.1.0. It ships everything since the 2026-12-05 scaffold listed below.
 
 === Release 0.1.0 and winget publishing
 
