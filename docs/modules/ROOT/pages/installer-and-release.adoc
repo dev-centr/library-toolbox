@@ -47,7 +47,7 @@ The `desktop` release pattern is Windows x64 and arm64, macOS arm64, and Linux x
 
 == Winget
 
-The package identifier is `DevCentr.LibraryToolbox`, matching `DevCentr.Ibex`. The first version (0.1.0) was submitted by hand with `wingetcreate new` from the `AMDphreak/winget-pkgs` fork, after `winget validate` and a local install test from the manifest. `wingetcreate update` only works for a package that is already in `microsoft/winget-pkgs`, so the release workflow's `winget` job skips with a warning until that first pull request is merged.
+The package identifier is `DevCentr.LibraryToolbox`, matching `DevCentr.Ibex`. The first version (0.1.0) was submitted by hand on 2026-12-15 as https://github.com/microsoft/winget-pkgs/pull/506915[winget-pkgs pull request 506915], from a branch of the `AMDphreak/winget-pkgs` fork (manifest schema 1.28.0). `winget validate` passed, and the released installer's silent install (`/S`) was tested directly: it registers the Installed apps entry, the Start menu shortcut, and the `libtoolbox` command. A `winget install --manifest` run from an automated, non-interactive session stalled after starting the installer, so that check is left to the winget-pkgs validation pipeline. `wingetcreate update` only works for a package that is already in `microsoft/winget-pkgs`, so the release workflow's `winget` job skips with a warning until that first pull request is merged.
 
 The job needs the `WINGET_TOKEN` secret: a GitHub classic personal access token with the `public_repo` scope, from the account that owns the winget-pkgs fork. The `dev-centr` organization already has one shared with all repositories (it also serves `DevCentr.Ibex`); without it the job prints a warning and skips.
 
