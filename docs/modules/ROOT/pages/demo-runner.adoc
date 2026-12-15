@@ -9,7 +9,7 @@ The demo runner lets you check a library's demo on your own machine, so you can 
 . Fetches the demo into `<state folder>/demos/<library id>/src`: a `git` fetch of a pinned commit, or an `npm create` command.
 . Runs the declared install commands in the declared folder.
 . Starts the declared run command on a free port on `127.0.0.1`, or serves a declared folder of plain files itself.
-. Reports the local URL when the port answers. The desktop app and the CLI open it in the default browser.
+. Reports the local URL when the port answers. The desktop app shows the demo inside its own window, in a frame on the library's details page. The CLI prints the URL and says where to view it; it opens no window.
 
 == Catalog entry
 
@@ -99,4 +99,4 @@ libtoolbox demo clean <id> --yes   stop it and delete its sandbox
 libtoolbox demo list               demos that were fetched
 ----
 
-When a start reaches `running`, the CLI opens the demo URL in the default browser.
+When a start reaches `running`, the CLI prints the demo URL and tells you to open it inside the Library Toolbox desktop app. Demos are not opened in the browser or in a separate window. See xref:demo-views.adoc[Demo views inside the app] for demos generated from a library's source.

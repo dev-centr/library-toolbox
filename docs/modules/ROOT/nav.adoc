@@ -2,6 +2,7 @@
 * xref:spec.adoc[Product spec]
 * xref:product-map.adoc[Product map]
 * xref:demo-runner.adoc[Local demo runner]
+* xref:demo-views.adoc[Demo views inside the app]
 * xref:api-v1.adoc[Engine API v1]
 * xref:packagehub-integration.adoc[PackageHub integration]
 * xref:deep-links.adoc[Deep links from PackageHub]

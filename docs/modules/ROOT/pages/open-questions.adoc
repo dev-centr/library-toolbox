@@ -20,7 +20,7 @@
 [arabic, start=13]
 . *Screenshots.* Pretext and Scrollama have no official screenshot in their repos or docs (Pretext's `og-image.png` is a title card, Scrollama's `docs/logo.png` is a logo), so their screenshot lists are empty. Should authors supply screenshots through PackageHub registration?
 . *Pretext demo.* Its demo site is built and served with Bun, which is not installed here, and its start script binds `0.0.0.0`. No runnable demo is declared for it yet.
-. *D demos.* Fluid's tour and DlangUI's examples open native windows, not a local web page. The demo runner opens a loopback URL, so D demos need a different "run and watch" mode.
+. *D demos.* Fluid's tour and DlangUI's examples open native windows, not a local web page. The demo runner opens a loopback URL, so D demos need a different "run and watch" mode. Dew/DUI now renders offscreen with Dew's software backend inside the demo view.
 . *Install scripts.* Demo installs run the package's own install scripts after confirmation. Offer an option to skip them?
-. *Demo inside the app.* Demos open in the default browser. Should the desktop app also show them in its own window?
+. *Demo inside the app.* Decided on 2026-12-15: demos open inside Library Toolbox. See xref:demo-views.adoc[Demo views inside the app].
 . *Ibex change.* Resolved 2026-12-15: the Start menu, Installed apps, and `app-kind` changes are merged into ibex-install-builder main, and release CI builds Ibex from that commit.

@@ -9,6 +9,21 @@
 * The scheme is registered for the current user at startup on Windows and Linux, so the installer needs no change. A link clicked while the app is open goes to the open window.
 * New setting `LIBTOOLBOX_CATALOG_URL` for the catalog API base.
 
+=== Engine: parallel connections no longer reset each other
+
+* Fixed `connection forcibly closed` (10054) errors and timed-out requests (10060) when the desktop sent several requests at once. The engine's accept loop handed every connection thread a delegate over one shared socket variable, so a new connection could replace or close the socket an earlier thread was still answering. Each accepted socket is now passed to its own thread as a function parameter.
+* Regression test: the engine serves 32 parallel raw-socket requests for 5 rounds and every one must answer `HTTP/1.1 200`.
+
+=== In-app demo views generated from library source
+
+* Added demo views that open inside the desktop app (xref:demo-views.adoc[Demo views inside the app]): the engine derives a component manifest in KDL from the library source, discovers themes or reads the optional `library-toolbox.themes.kdl` themes file, and falls back to basic light and dark themes.
+* The details page shows a fixed demo skeleton: a theme dropdown above the demo render box, and a stripped-down style-file editor with syntax coloring beside it. Components appear in sections with the component name and a padded, outlined box.
+* Web component libraries render in a sandboxed loopback iframe; the desktop CSP now allows frames from `127.0.0.1` and `localhost` only. DUI (Dew/DUI) renders offscreen with Dew's software backend and is shown as an image.
+* Shipped demos from the local demo runner now appear in a frame inside the app instead of an "Open demo" button, and `libtoolbox demo start` no longer opens the browser.
+* Seed catalog: added the Web component libraries shelf with LCARS 47, and DUI in the D GUI shelf, both with demo views.
+* The DUI render now shows as soon as the view is running or the theme changes; before, the app read the state back before Solid applied it and left "Rendering..." on screen.
+* Tests: unit tests for web component extraction, theme detection, the themes file, fallback themes, path safety, and demo view validation.
+
 == 2026-12-15
 
 First release, version 0.1.0. It ships everything since the 2026-12-05 scaffold listed below.
