@@ -16,6 +16,7 @@ import std.uri : decodeComponent;
 
 import libtoolbox.catalog;
 import libtoolbox.demo;
+import libtoolbox.demoview;
 import libtoolbox.httpd;
 import libtoolbox.model;
 import libtoolbox.paths;
@@ -78,6 +79,7 @@ final class Engine
 	private bool stop_;
 	private Object lock_;
 	private DemoManager demos_;
+	private DemoViewManager views_;
 
 	this(ushort port)
 	{
@@ -86,6 +88,7 @@ final class Engine
 		cat_ = loadAll();
 		saved_ = new SavedStore();
 		demos_ = new DemoManager();
+		views_ = new DemoViewManager();
 	}
 
 	bool stopRequested()
@@ -162,6 +165,44 @@ final class Engine
 		}
 		if (rest.length == 3 && rest[0] == "demos" && rest[2] == "status")
 			return ok(demos_.status(rest[1]));
+		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo-view")
+		{
+			auto l = cat_.find(rest[1]);
+			if (l is null)
+				return err(404, "not-found", "no library with id " ~ rest[1]);
+			auto plan = viewPlanJson(l.id, l.name, l.demoView);
+			plan["state"] = views_.status(l.id);
+			return ok(plan);
+		}
+		if (rest.length >= 3 && rest[0] == "demo-views")
+		{
+			if (!validLibraryId(rest[1]))
+				return err(400, "bad-id", "bad demo view id");
+			if (rest.length == 3 && rest[2] == "status")
+				return ok(views_.status(rest[1]));
+			string problem;
+			if (rest.length == 3 && rest[2] == "styles")
+			{
+				auto j = views_.styleFiles(rest[1], r.param("theme"), problem);
+				if (problem.length)
+					return err(409, "not-running", problem);
+				return ok(j);
+			}
+			if (rest.length == 3 && rest[2] == "render")
+			{
+				auto j = views_.renderImage(rest[1], problem);
+				if (problem.length)
+					return err(404, "no-render", problem);
+				return ok(j);
+			}
+			if (rest.length == 3 && rest[2] == "manifest")
+			{
+				auto j = views_.manifestJson(rest[1], problem);
+				if (problem.length)
+					return err(404, "no-manifest", problem);
+				return ok(j);
+			}
+		}
 		if (rest == ["saved"])
 		{
 			JSONValue[] a;
@@ -226,6 +267,68 @@ final class Engine
 				return err(428, "confirmation-required", "Cleanup deletes the sandbox folder. Send {\"confirm\": true}.");
 			return ok(demos_.cleanup(rest[1]));
 		}
+		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo-view-start")
+		{
+			auto l = cat_.find(rest[1]);
+			if (l is null)
+				return err(404, "not-found", "no library with id " ~ rest[1]);
+			if (!validLibraryId(l.id))
+				return err(400, "bad-id", "library id cannot be used as a folder name");
+			auto why = validateView(l.demoView);
+			if (why.length)
+				return err(409, "no-demo-view", why);
+			if (!confirmed(r.body_))
+			{
+				auto plan = viewPlanJson(l.id, l.name, l.demoView);
+				auto e = err(428, "confirmation-required", "Nothing ran. Confirm the commands first, then send {\"confirm\": true}.");
+				auto j = parseJSON(e.body_);
+				j["plan"] = plan;
+				return Response(428, j.toString);
+			}
+			auto busy = views_.start(l.id, l.name, l.demoView);
+			if (busy.length)
+				return err(409, "busy", busy);
+			return Response(202, views_.status(l.id).toString);
+		}
+		if (rest.length == 3 && rest[0] == "demo-views")
+		{
+			if (!validLibraryId(rest[1]))
+				return err(400, "bad-id", "bad demo view id");
+			if (rest[2] == "stop")
+				return ok(views_.stop(rest[1]));
+			if (rest[2] == "cleanup")
+			{
+				if (!confirmed(r.body_))
+					return err(428, "confirmation-required", "Cleanup deletes the sandbox folder. Send {\"confirm\": true}.");
+				return ok(views_.cleanup(rest[1]));
+			}
+			JSONValue body;
+			try
+				body = r.body_.strip.length ? parseJSON(r.body_) : JSONValue.emptyObject;
+			catch (Exception)
+				return err(400, "bad-json", "the body is not valid JSON");
+			string field(string k)
+			{
+				auto v = k in body;
+				return v !is null && v.type == JSONType.string ? v.str : "";
+			}
+			if (rest[2] == "theme")
+			{
+				auto problem = views_.setTheme(rest[1], field("theme"));
+				if (problem.length)
+					return err(409, "theme", problem);
+				return ok(views_.status(rest[1]));
+			}
+			if (rest[2] == "style")
+			{
+				auto rv = "revert" in body;
+				bool revert = rv !is null && rv.type == JSONType.true_;
+				auto problem = views_.saveStyle(rest[1], field("file"), field("text"), revert);
+				if (problem.length)
+					return err(409, "style", problem);
+				return ok(views_.status(rest[1]));
+			}
+		}
 		if (rest == ["sync"])
 		{
 			cat_ = loadAll();
@@ -234,6 +337,7 @@ final class Engine
 		if (rest == ["engine", "stop"])
 		{
 			demos_.stopAll();
+			views_.stopAll();
 			stop_ = true;
 			return ok(JSONValue(["stopping": true]));
 		}
@@ -343,6 +447,7 @@ void serve(Engine engine, ushort port)
 	scope (exit)
 	{
 		engine.demos_.stopAll();
+		engine.views_.stopAll();
 		if (exists(info))
 			remove(info);
 		listener.close();
@@ -355,10 +460,18 @@ void serve(Engine engine, ushort port)
 		// wake up twice a second to notice a stop request
 		if (Socket.select(set, null, null, dur!"msecs"(500)) <= 0)
 			continue;
-		auto client = listener.accept();
-		new Thread({
-			scope (exit)
-				client.close();
+		startConnection(engine, listener.accept(), port);
+	}
+}
+
+/// Serve one connection on its own thread. The socket is a parameter on purpose: a delegate created in
+/// the accept loop would share the loop's single client variable (D closures capture the enclosing
+/// frame, not each iteration), so concurrent connections closed each other's sockets: resets and hangs.
+private void startConnection(Engine engine, Socket client, ushort port)
+{
+	new Thread({
+		scope (exit)
+			client.close();
 			try
 			{
 				Request req;
@@ -371,7 +484,6 @@ void serve(Engine engine, ushort port)
 			{
 			}
 		}).start();
-	}
 }
 
 unittest
@@ -427,4 +539,88 @@ unittest
 	assert(guard(post, 17399).status == 0);
 	post.headers["origin"] = "https://evil.example";
 	assert(guard(post, 17399).status == 403);
+}
+
+// Regression: connections that arrive together each get their own answer. The accept loop once shared one
+// socket variable between the connection threads, so a burst of requests (the window's first screen) ended in
+// resets and hung requests while one request at a time worked.
+unittest
+{
+	import core.time : seconds;
+	import std.file : rmdirRecurse, tempDir;
+	import std.parallelism : taskPool;
+	import std.range : iota;
+	import std.uuid : randomUUID;
+
+	static string rawGet(ushort port, string method, string path)
+	{
+		try
+		{
+			auto s = new TcpSocket();
+			scope (exit)
+				s.close();
+			s.setOption(SocketOptionLevel.SOCKET, SocketOption.RCVTIMEO, 10.seconds);
+			s.connect(new InternetAddress("127.0.0.1", port));
+			auto req = method ~ " " ~ path ~ " HTTP/1.1\r\nHost: 127.0.0.1:" ~ port.to!string ~ "\r\n"
+				~ "X-LibToolbox-Client: unittest\r\nContent-Type: application/json\r\n"
+				~ "Content-Length: 2\r\nConnection: close\r\n\r\n" ~ (method == "POST" ? "{}" : "");
+			if (method != "POST")
+				req = method ~ " " ~ path ~ " HTTP/1.1\r\nHost: 127.0.0.1:" ~ port.to!string ~ "\r\n"
+					~ "Connection: close\r\n\r\n";
+			s.send(req);
+			string all;
+			ubyte[4096] buf;
+			while (true)
+			{
+				auto n = s.receive(buf[]);
+				if (n <= 0)
+					break;
+				all ~= cast(string) buf[0 .. n].idup;
+			}
+			return all;
+		}
+		catch (Exception e)
+			return "exception: " ~ e.msg;
+	}
+
+	auto d = buildPath(tempDir, "libtoolbox-serve-test-" ~ randomUUID().toString);
+	mkdirRecurse(d);
+	scope (exit)
+	{
+		environment.remove("LIBTOOLBOX_STATE_DIR");
+		if (exists(d))
+			rmdirRecurse(d);
+	}
+	environment["LIBTOOLBOX_STATE_DIR"] = d;
+	enum ushort port = 17421;
+	auto e = new Engine(port);
+	auto srv = new Thread({ serve(e, port); });
+	srv.start();
+	scope (exit)
+	{
+		foreach (_; 0 .. 20)
+		{
+			if (rawGet(port, "POST", "/v1/engine/stop").startsWith("HTTP/1.1 200"))
+				break;
+			Thread.sleep(dur!"msecs"(200));
+		}
+		srv.join();
+	}
+	foreach (_; 0 .. 50)
+	{
+		if (rawGet(port, "GET", "/v1/engine").startsWith("HTTP/1.1 200"))
+			break;
+		Thread.sleep(dur!"msecs"(100));
+	}
+	immutable paths = ["/v1/engine", "/v1/ecosystems", "/v1/libraries", "/v1/saved"];
+	foreach (round; 0 .. 5)
+	{
+		auto answers = new string[32];
+		foreach (i; taskPool.parallel(iota(32), 1))
+			answers[i] = rawGet(port, "GET", paths[i % paths.length]);
+		foreach (i, a; answers)
+			assert(a.startsWith("HTTP/1.1 200"),
+				paths[i % paths.length] ~ " in round " ~ round.to!string ~ " answered: "
+					~ (a.length > 80 ? a[0 .. 80] : a));
+	}
 }
