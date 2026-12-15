@@ -5,6 +5,7 @@
 //! engine's loopback HTTP API to the webview with the `X-LibToolbox-Client` header.
 //! Closing the window stops nothing.
 
+mod deeplink;
 mod engine;
 mod update;
 
@@ -104,9 +105,38 @@ fn app_info() -> AppInfo {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let mut builder = tauri::Builder::default();
+    // The single-instance plugin must come first. With its deep-link feature, a second launch's URL
+    // reaches the deep-link plugin's on_open_url below; here we only bring the window forward.
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            deeplink::focus_main(app);
+        }));
+    }
+    builder
+        .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_opener::init())
+        .manage(deeplink::Pending::default())
         .setup(|app| {
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                // Windows and Linux: register libtoolbox:// for this user at runtime, so the installer
+                // needs no change. macOS registers it from the bundle (plugins.deep-link in tauri.conf.json).
+                #[cfg(any(windows, target_os = "linux"))]
+                {
+                    if let Err(e) = app.deep_link().register_all() {
+                        eprintln!("could not register the libtoolbox:// scheme: {e}");
+                    }
+                }
+                let handle = app.handle().clone();
+                app.deep_link().on_open_url(move |event| {
+                    deeplink::handle_urls(&handle, event.urls().iter().map(|u| u.to_string()).collect());
+                });
+                if let Ok(Some(urls)) = app.deep_link().get_current() {
+                    deeplink::handle_urls(app.handle(), urls.iter().map(|u| u.to_string()).collect());
+                }
+            }
             app_essentials::tauri_commands::setup_app_essentials(
                 app.handle(),
                 app_essentials::AppEssentialsConfig {
@@ -146,6 +176,8 @@ pub fn run() {
             api,
             open_url,
             app_info,
+            deeplink::deep_link_take,
+            deeplink::catalog_library,
             engine::engine_ensure,
             update::update_check,
             app_essentials::tauri_commands::app_essentials_get_snapshot,

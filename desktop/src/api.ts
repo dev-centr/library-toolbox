@@ -135,6 +135,33 @@ export interface UpdateStatus {
   message: string;
 }
 
+/** A library from the PackageHub catalog API (opened through a libtoolbox:// link). */
+export interface CatalogLibrary {
+  id: string;
+  name: string;
+  summary: string;
+  description: string;
+  ecosystem: string;
+  license: string;
+  repo: string;
+  homepage: string;
+  packagehubUrl: string;
+  latestVersion: string;
+  latestPublishedAt: string;
+  tags: string[];
+  registries: { registry: string; name: string; url?: string }[];
+  download: { url: string; kind: string; label: string } | null;
+  versions: { version: string; publishedAt?: string; download?: string }[];
+  install: { manager: string; command: string }[];
+  facts: { sources?: string[]; fetchedAt?: string };
+}
+
+export interface DeepLinkEvent {
+  url: string;
+  link: { ecosystem: string; id: string; version: string | null } | null;
+  error: string | null;
+}
+
 export interface AppInfo {
   version: string;
   buildId: string;
@@ -168,5 +195,7 @@ export const api = {
   demoClean: (id: string) => call<DemoState>("POST", `/v1/demos/${q(id)}/cleanup`, { confirm: true }),
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   appInfo: () => invoke<AppInfo>("app_info"),
+  catalogLibrary: (id: string) => invoke<CatalogLibrary>("catalog_library", { id }),
+  deepLinkTake: () => invoke<DeepLinkEvent | null>("deep_link_take"),
   checkUpdate: () => invoke<UpdateStatus>("update_check"),
 };

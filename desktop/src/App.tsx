@@ -2,12 +2,14 @@ import { createMemo, createSignal, Errored, For, Loading, Match, onSettled, Show
 import type { Component } from "solid-js";
 
 import { api, type EngineStatus } from "./api";
+import { CatalogLibraryView, LinkError } from "./components/CatalogLibrary";
 import { LibraryDetails } from "./components/LibraryDetails";
 import { MoonIcon, SunIcon } from "./components/Icons";
 import { About, Help } from "./components/Pages";
 import { Shelf } from "./components/Shelf";
 import { Button } from "./components/ui/button";
 import { TextField, TextFieldInput, TextFieldLabel } from "./components/ui/text-field";
+import { startDeepLinks } from "./lib/deeplink";
 import { theme, toggleTheme } from "./lib/theme";
 import { cn } from "./lib/utils";
 import { collection, ecosystem, go, query, setCollection, setEcosystem, setQuery, view } from "./store";
@@ -172,6 +174,19 @@ const Main: Component = () => (
         <Match when={view().kind === "library"}>
           <LibraryDetails id={(view() as { kind: "library"; id: string }).id} />
         </Match>
+        <Match when={view().kind === "catalog"}>
+          <CatalogLibraryView
+            id={(view() as { kind: "catalog"; id: string }).id}
+            ecosystem={(view() as { kind: "catalog"; ecosystem: string }).ecosystem}
+            version={(view() as { kind: "catalog"; version?: string }).version}
+          />
+        </Match>
+        <Match when={view().kind === "link-error"}>
+          <LinkError
+            url={(view() as { kind: "link-error"; url: string }).url}
+            message={(view() as { kind: "link-error"; message: string }).message}
+          />
+        </Match>
         <Match when={view().kind === "help"}>
           <Help />
         </Match>
@@ -186,6 +201,7 @@ const Main: Component = () => (
 const App: Component = () => {
   const [engine, setEngine] = createSignal<EngineStatus | null>(null);
   onSettled(() => {
+    startDeepLinks().catch((e) => console.error("deep links unavailable", e));
     api.ensureEngine().then(setEngine, (e) =>
       setEngine({ running: false, started: false, path: null, info: null, error: String(e) }),
     );

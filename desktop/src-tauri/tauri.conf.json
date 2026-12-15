@@ -25,6 +25,13 @@
       "csp": "default-src 'self'; img-src 'self' data: https: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost"
     }
   },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": ["libtoolbox"]
+      }
+    }
+  },
   "bundle": {
     "active": false,
     "publisher": "DevCentr",
