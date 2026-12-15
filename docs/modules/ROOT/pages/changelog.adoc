@@ -1,7 +1,19 @@
 = Changelog
 :toclevels: 3
 
-== Unreleased
+== 2026-12-15
+
+First release, version 0.1.0. It ships everything since the 2026-12-05 scaffold listed below.
+
+=== Release 0.1.0 and winget publishing
+
+* The Windows x64 installer is published on GitHub Releases with `SHA256SUMS.txt` and the `latest.json` update feed, built by `release.yml` on a `vX.Y.Z` tag.
+* Library Toolbox is submitted to winget as `DevCentr.LibraryToolbox` (`winget install DevCentr.LibraryToolbox` once the winget-pkgs pull request is merged). Later tags update the winget manifest with `wingetcreate` when the `WINGET_TOKEN` secret is available.
+* The root `VERSION` file is now the one version source. The engine reads it at build time for `--version`, `/v1/engine`, and About; `scripts/stamp-version.ps1` copies it into the desktop and installer manifests, and release CI fails when the tag or a manifest disagrees with it.
+* `packaging/installer.kdl` declares `app-kind gui`, the Ibex key that decides the Start menu shortcut.
+* Release CI builds Ibex from a pinned `ibex-install-builder` commit instead of downloading an older Ibex release.
+* `pnpm install` no longer runs with a frozen lockfile in CI or in `scripts/build-payload.ps1`.
+
 
 === Realignment: library browser, screenshots, and a local demo runner
 
@@ -10,8 +22,8 @@
 * Added a local demo runner for component libraries (xref:demo-runner.adoc[Local demo runner]): `libtoolbox demo plan|start|status|stop|clean|list`, engine endpoints under `/v1/demos` and `/v1/libraries/{id}/demo`, and a details-page panel that shows the exact commands and asks for confirmation.
 * Seed catalog: added the D (DUB) ecosystem with Fluid and DlangUI, verified screenshots for react-scrollama, Fluid, and DlangUI, example sites for Scrollama, and runnable demos for Scrollama and react-scrollama.
 * The CLI waits up to 180 seconds for an engine response, so a large demo cleanup can finish.
-* Windows installer: the Ibex NSIS generator now writes a Start menu shortcut and an Installed apps (HKCU uninstall) entry, and the uninstaller removes both (ibex-install-builder branch `agent/nsis-start-menu`).
-* `packaging/installer.kdl` sets `start-menu-shortcut true`, so the Start menu shortcut is kept now that Ibex creates it by default only for a GUI executable detected at build time.
+* Windows installer: the Ibex NSIS generator now writes a Start menu shortcut and an Installed apps (HKCU uninstall) entry, and the uninstaller removes both (merged into `ibex-install-builder` main).
+* `packaging/installer.kdl` sets `start-menu-shortcut true`, so Library Toolbox keeps its Start menu shortcut whatever Ibex's `auto` rule decides.
 
 === Stable SolidJS 2 toolchain
 

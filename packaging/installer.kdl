@@ -9,6 +9,7 @@ installer {
     description "Browse and pick the libraries developers reach for in each ecosystem."
     plugin "nsis"
     exe "LibraryToolbox.exe"
+    app-kind gui
     start-menu-shortcut true
     add-to-path true
     path-mode "shim"

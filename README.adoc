@@ -4,7 +4,7 @@
 
 A desktop app and command-line tool for browsing the libraries developers reach for, grouped by ecosystem and shelf, with install commands, repositories, demos, and related libraries on each details page. A front end for PackageHub.
 
-image:https://img.shields.io/badge/status-scaffold-orange?style=for-the-badge[Status]
+image:https://img.shields.io/github/v/release/dev-centr/library-toolbox?style=for-the-badge[Release,link=https://github.com/dev-centr/library-toolbox/releases]
 image:https://img.shields.io/badge/license-MIT-blue?style=for-the-badge[License]
 
 toc::[]
@@ -19,9 +19,20 @@ Pick a shelf (for example Web, then Scrollytelling), read a card per library, an
 * Tauri 2 (desktop shell)
 * SolidJS 2, Kobalte, Tailwind
 
+== Install
+
+Windows x64: download `LibraryToolbox-windows-x64-setup.exe` from https://github.com/dev-centr/library-toolbox/releases[Releases] (`SHA256SUMS.txt` has its hash), or, once the winget package is published:
+
+[source,powershell]
+----
+winget install DevCentr.LibraryToolbox
+----
+
+The installer is per user (no administrator prompt) and always ships both the desktop app (`LibraryToolbox.exe`, with a Start menu shortcut) and the engine and CLI (`engine\libtoolbox.exe`, on PATH as the `libtoolbox` command through the user shim folder). It also adds an entry in Windows *Installed apps*.
+
 == Getting started
 
-Prerequisites: LDC and DUB; for the desktop app, Node.js, pnpm, Rust, and the Tauri CLI.
+To build from source you need LDC and DUB; for the desktop app, Node.js, pnpm, Rust, and the Tauri CLI.
 
 [source,powershell]
 ----
@@ -51,7 +62,7 @@ See link:docs/modules/ROOT/pages/changelog.adoc[the changelog].
 * Version: shown in *About* and `libtoolbox --version`.
 * Help: the in-app *Help* page and `libtoolbox --help`.
 * Updates: *Check for updates* in *About* (check only for now).
-* Uninstall: through Windows *Installed apps* once the installer ships.
+* Uninstall: through Windows *Installed apps*, or `winget uninstall DevCentr.LibraryToolbox`.
 
 == License
 

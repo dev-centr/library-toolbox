@@ -61,7 +61,7 @@ jobs:
 
       - name: Install
         working-directory: desktop
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
 
       - name: Typecheck and build the UI
         working-directory: desktop

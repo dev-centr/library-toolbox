@@ -1,7 +1,7 @@
 = Installer and release
 :description: How the Library Toolbox Windows installer is built with Ibex and how a release and update feed are produced.
 
-The Windows installer has been built locally with Ibex and tested (install, launch, uninstall) on 2026-12-11. No tag exists and no release is published; those need the owner's go-ahead (see xref:open-questions.adoc[Open questions]).
+Version 0.1.0 was released on 2026-12-15: the Windows x64 installer is on https://github.com/dev-centr/library-toolbox/releases[GitHub Releases] and was submitted to winget as `DevCentr.LibraryToolbox`. The installer was first built locally with Ibex and tested (install, launch, uninstall) on 2026-12-11.
 
 == Payload
 
@@ -23,25 +23,33 @@ Tauri bundling is off (`bundle.active` is false); Ibex is the installer, per the
 * installs per user to `%LOCALAPPDATA%\Programs\LibraryToolbox` (no administrator prompt);
 * registers the `libtoolbox` command through the shared shim folder (path-mode shim), not by editing PATH;
 * writes `uninstall.exe` into the install folder. Run it, or run it with `/S` for a silent uninstall. It removes the install folder, the `libtoolbox` shim, the Start menu shortcut, and the Installed apps entry;
-* adds a Start menu shortcut to `LibraryToolbox.exe` and an entry in Windows *Installed apps* (per-user, `HKCU`), which the uninstaller removes. `start-menu-shortcut true` asks for the shortcut explicitly; with the Ibex default `auto`, Ibex adds it only when `exe` is a Windows GUI executable.
+* adds a Start menu shortcut to `LibraryToolbox.exe` and an entry in Windows *Installed apps* (per-user, `HKCU`), which the uninstaller removes. `app-kind gui` declares the app as a GUI program, which is what the Ibex default `start-menu-shortcut auto` uses to add the shortcut; `start-menu-shortcut true` also asks for it explicitly.
 * keeps user data (`saved.json`, user catalogs) in the state folder, outside the install, so an upgrade or uninstall never touches it.
 
 Ibex treats the folder that holds `installer.kdl` as the payload root, so `scripts/build-installer.ps1` copies both files into `dist/payload/` and runs `ibex build` there. Build the installer with `scripts/build-installer.ps1 -Plugin nsis`; the result is `dist/LibraryToolbox-windows-x64-setup.exe`. The script copies only the setup exe (or the zip) out of the Ibex output folder, not the shim helper files Ibex stages there. Local check without NSIS: `scripts/build-installer.ps1 -Plugin portable-zip` produces a zip of the payload.
 
 == Version stamping
 
-`scripts/stamp-version.ps1 -Version 1.2.3` writes one version into `version_.d`, `package.json`, `tauri.conf.json`, `Cargo.toml`, `packaging/installer.kdl`, and `packaging/contract.kdl`. The release workflow runs it from the tag.
+The root `VERSION` file is the one version source. The engine reads it at build time (`import("VERSION")` in `version_.d`), so `libtoolbox --version`, `/v1/engine`, and About show it. `scripts/stamp-version.ps1` copies it into `package.json`, `tauri.conf.json`, `Cargo.toml`, `packaging/installer.kdl`, and `packaging/contract.kdl`.
+
+To bump: run `scripts/stamp-version.ps1 -Version 1.2.3` (it writes `VERSION`, then stamps), add the changelog entry, commit, and push the tag `v1.2.3`. The release workflow fails when the tag does not equal `VERSION` or when a manifest disagrees with it.
 
 == Release pipeline
 
 * `ci.yml`: engine tests and a release build on Ubuntu, Windows, and macOS; the Windows smoke test; desktop typecheck, UI build, and Rust tests. No artifacts.
-* `release.yml`: on a tag `vX.Y.Z` (or manual run), stamps the version, tests, stages the payload, builds the NSIS installer with Ibex, writes `latest.json` with the installer's SHA-256, and publishes both to the GitHub Release.
+* `release.yml`: on a tag `vX.Y.Z` (or manual run, which keeps the installer as a run artifact only), checks the version, builds Ibex from the commit pinned in `IBEX_REF`, tests, stages the payload, builds the NSIS installer, writes `latest.json` and `SHA256SUMS.txt` with the installer's SHA-256, and publishes all three to the GitHub Release. Its `winget` job then runs `wingetcreate update DevCentr.LibraryToolbox` with the new installer URL and opens the winget-pkgs pull request.
 * `encoding-guard.yml`: calls the shared encoding guard.
 * `dependabot.yml`: monthly, grouped.
 
 === Targets
 
-The `desktop` release pattern is Windows x64 and arm64, macOS arm64, and Linux x64 and arm64. Phase 1 builds *Windows x64* only. The others are added after the first release and are not dropped: Windows arm64 (needs a D arm64 build and a Tauri arm64 build), macOS arm64 (a `.dmg` or `.pkg`), Linux (`.deb` and AppImage). Winget and Homebrew publication are separate steps that follow a tested installer.
+The `desktop` release pattern is Windows x64 and arm64, macOS arm64, and Linux x64 and arm64. Phase 1 builds *Windows x64* only. The others are added after the first release and are not dropped: Windows arm64 (needs a D arm64 build and a Tauri arm64 build), macOS arm64 (a `.dmg` or `.pkg`), Linux (`.deb` and AppImage). Homebrew publication is a separate step that follows a macOS package.
+
+== Winget
+
+The package identifier is `DevCentr.LibraryToolbox`, matching `DevCentr.Ibex`. The first version (0.1.0) was submitted by hand with `wingetcreate new` from the `AMDphreak/winget-pkgs` fork, after `winget validate` and a local install test from the manifest. `wingetcreate update` only works for a package that is already in `microsoft/winget-pkgs`, so the release workflow's `winget` job skips with a warning until that first pull request is merged.
+
+The job needs the `WINGET_TOKEN` secret: a GitHub classic personal access token with the `public_repo` scope, from the account that owns the winget-pkgs fork. The `dev-centr` organization already has one shared with all repositories (it also serves `DevCentr.Ibex`); without it the job prints a warning and skips.
 
 == Updates
 

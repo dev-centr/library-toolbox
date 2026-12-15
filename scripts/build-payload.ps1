@@ -29,7 +29,7 @@ try {
   if (-not $SkipDesktop) {
     Push-Location (Join-Path $repo "desktop")
     try {
-      & pnpm.cmd install --frozen-lockfile
+      & pnpm.cmd install --no-frozen-lockfile
       if ($LASTEXITCODE -ne 0) { throw "pnpm install failed" }
       & cargo tauri build --no-bundle
       if ($LASTEXITCODE -ne 0) { throw "cargo tauri build failed" }

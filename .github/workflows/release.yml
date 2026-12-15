@@ -1,9 +1,10 @@
-# Tag v* (or Run workflow) to build the Windows installer with Ibex and publish a GitHub Release
-# with the installer and the update feed (latest.json).
+# Tag vX.Y.Z (or Run workflow) to build the Windows installer with Ibex and publish a GitHub Release
+# with the installer, its SHA-256 (SHA256SUMS.txt), and the update feed (latest.json). After a tagged
+# release, the winget job sends the new version to microsoft/winget-pkgs.
 #
 # Phase 1 ships windows-x64 only. The `desktop` release pattern also lists windows-arm64, macOS
 # arm64, and Linux packages; they are added slice by slice (see the release plan page) and are not
-# silently dropped. Winget submission is a separate step that needs the owner's go-ahead.
+# silently dropped.
 name: Release
 
 on:
@@ -11,19 +12,23 @@ on:
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
-    inputs:
-      version:
-        description: Version stamp when not running from a tag (for example 0.1.0)
-        required: false
-        default: "0.1.0"
 
 permissions:
   contents: write
+
+env:
+  # Ibex is built from source at this dev-centr/ibex-install-builder commit (main), which has the
+  # app-kind and start-menu-shortcut keys, so a Library Toolbox release does not wait on an Ibex release.
+  IBEX_REF: a2df212119fe1b58f82743c7405a62ab99602e58
+  WINGET_ID: DevCentr.LibraryToolbox
+  INSTALLER_NAME: LibraryToolbox-windows-x64-setup.exe
 
 jobs:
   windows-x64:
     name: Windows x64 installer
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -51,27 +56,43 @@ jobs:
         shell: pwsh
         run: cargo install tauri-cli --version "^2" --locked
 
-      - name: Install NSIS and Ibex
+      - name: Check the version
+        id: version
+        shell: pwsh
+        run: |
+          $ver = (Get-Content -Raw VERSION).Trim()
+          if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}" -ne "v$ver") {
+            throw "Tag ${{ github.ref_name }} does not match VERSION ($ver)"
+          }
+          ./scripts/stamp-version.ps1
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw "A manifest disagrees with VERSION; run scripts/stamp-version.ps1 and commit" }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "RELEASE_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "LIBTOOLBOX_BUILD_ID=$($env:GITHUB_SHA.Substring(0, 12))" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install NSIS
         shell: pwsh
         run: |
           choco install nsis -y --no-progress
           "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\ibex" | Out-Null
-          gh release download --repo dev-centr/ibex-install-builder --pattern "ibex-windows-amd64.exe" --dir "$env:RUNNER_TEMP\ibex" --clobber
-          Rename-Item "$env:RUNNER_TEMP\ibex\ibex-windows-amd64.exe" "ibex.exe"
-          "$env:RUNNER_TEMP\ibex" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-        env:
-          GH_TOKEN: ${{ github.token }}
 
-      - name: Stamp the version
+      - name: Build Ibex
         shell: pwsh
         run: |
-          $ver = "${{ github.event.inputs.version }}"
-          if ("${{ github.ref_type }}" -eq "tag") { $ver = "${{ github.ref_name }}".TrimStart("v") }
-          if (-not $ver) { $ver = "0.1.0" }
-          "RELEASE_VERSION=$ver" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          ./scripts/stamp-version.ps1 -Version $ver
-          "LIBTOOLBOX_BUILD_ID=$($env:GITHUB_SHA.Substring(0, 12))" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          # Ibex's dub.json takes kdl-d from ../../dlang-supplemental/kdl-d, so mirror that layout.
+          $root = Join-Path $env:RUNNER_TEMP "src"
+          $ibex = Join-Path $root "dev-centr\ibex-install-builder"
+          git clone --filter=blob:none https://github.com/dev-centr/ibex-install-builder.git $ibex
+          git -C $ibex checkout --quiet $env:IBEX_REF
+          git clone --depth 1 https://github.com/dlang-supplemental/kdl-d.git (Join-Path $root "dlang-supplemental\kdl-d")
+          Push-Location $ibex
+          dub build --build=release --compiler=ldc2
+          if ($LASTEXITCODE -ne 0) { throw "Ibex build failed" }
+          dub build -c osh-shim --build=release --compiler=ldc2
+          if ($LASTEXITCODE -ne 0) { throw "osh-shim build failed" }
+          Pop-Location
+          $ibex | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Test the engine
         run: dub test --compiler=ldc2
@@ -80,15 +101,66 @@ jobs:
         shell: pwsh
         run: |
           ./scripts/build-installer.ps1 -Plugin nsis
-          if (-not (Test-Path "dist/LibraryToolbox-windows-x64-setup.exe")) { throw "Ibex did not produce LibraryToolbox-windows-x64-setup.exe" }
-          ./scripts/make-feed.ps1 -Version $env:RELEASE_VERSION -Installer "dist/LibraryToolbox-windows-x64-setup.exe"
+          if (-not (Test-Path "dist/$env:INSTALLER_NAME")) { throw "Ibex did not produce $env:INSTALLER_NAME" }
+          ./scripts/make-feed.ps1 -Version $env:RELEASE_VERSION -Installer "dist/$env:INSTALLER_NAME"
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Keep the installer as a run artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-x64
+          path: |
+            dist/LibraryToolbox-windows-x64-setup.exe
+            dist/latest.json
+            dist/SHA256SUMS.txt
+
       - name: Publish the release
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v3
         with:
+          name: Library Toolbox ${{ steps.version.outputs.version }}
+          body: |
+            Windows x64 installer for Library Toolbox. One installer ships both halves: the desktop app (`LibraryToolbox.exe`, Start menu shortcut) and the engine and CLI (`engine\libtoolbox.exe`), with the `libtoolbox` command put on PATH through the user shim folder. Per-user install, no administrator prompt; remove it from Windows Installed apps.
+
+            Verify the download against `SHA256SUMS.txt`. Changelog: https://github.com/dev-centr/library-toolbox/blob/main/docs/modules/ROOT/pages/changelog.adoc
+          generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
             dist/LibraryToolbox-windows-x64-setup.exe
             dist/latest.json
             dist/SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  winget:
+    name: Update winget (DevCentr.LibraryToolbox)
+    needs: windows-x64
+    if: github.ref_type == 'tag'
+    runs-on: windows-latest
+    env:
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - name: Warn if WINGET_TOKEN is not available
+        if: ${{ env.WINGET_TOKEN == '' }}
+        shell: pwsh
+        run: |
+          Write-Host "::warning::WINGET_TOKEN is not set (the dev-centr org secret, or a repo secret). Skipping the winget-pkgs update."
+
+      - name: Submit the new version to microsoft/winget-pkgs
+        if: ${{ env.WINGET_TOKEN != '' }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ver = "${{ needs.windows-x64.outputs.version }}"
+          $url = "https://github.com/${{ github.repository }}/releases/download/v$ver/$env:INSTALLER_NAME"
+          # wingetcreate update needs the package to exist in winget-pkgs; the first version is
+          # submitted by hand with wingetcreate new (see docs: Installer and release).
+          gh api "repos/microsoft/winget-pkgs/contents/manifests/d/DevCentr/LibraryToolbox" --silent
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning::$env:WINGET_ID is not in microsoft/winget-pkgs yet (first submission pending review). Skipping the update."
+            exit 0
+          }
+          Invoke-WebRequest -Uri "https://aka.ms/wingetcreate/latest" -OutFile wingetcreate.exe
+          ./wingetcreate.exe update $env:WINGET_ID --version $ver --urls $url --submit --token $env:WINGET_TOKEN
+          if ($LASTEXITCODE -ne 0) { throw "wingetcreate update failed" }

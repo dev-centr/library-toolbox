@@ -2,7 +2,7 @@
 :description: Decisions the owner has to make before Library Toolbox moves past the scaffold.
 
 [arabic]
-. *Name and repo.* Decided 2026-12-14: the name is Library Toolbox, a browser for libraries only. Repo `dev-centr/library-toolbox`, engine command `libtoolbox`. The GitHub repository is not created.
+. *Name and repo.* Decided 2026-12-14: the name is Library Toolbox, a browser for libraries only. Repo `dev-centr/library-toolbox` (created 2026-12-15), engine command `libtoolbox`.
 . *Who builds the PackageHub catalog API and database?* The proposed contract is in xref:packagehub-integration.adoc[PackageHub integration]. Until it exists the app runs on the bundled sample.
 . *Curation or submissions?* One curated set, or authors submit libraries to shelves (and who approves).
 . *Demo hosting.* Assumed to be a PackageHub feature. Library Toolbox only links to demos.
@@ -13,7 +13,7 @@
 . *Non-JS ecosystems and registry enrichment.* Start with D (dub), Rust (crates.io), and Python (PyPI)? Live registry reads add network access and caching.
 . *Install behavior.* Copy-only (now), or also run the install in a chosen project folder after a confirmation.
 . *Docs hub.* Register this component in the DevCentr docs hub playbook once the repo exists.
-. *Approvals pending.* Creating the repository, pushing, tagging, publishing a release, building and installing the installer.
+. *Approvals.* Decided 2026-12-15: the repository is public, 0.1.0 is released on GitHub, and the first winget manifest is submitted.
 
 == Added 2026-12-14
 
@@ -23,4 +23,4 @@
 . *D demos.* Fluid's tour and DlangUI's examples open native windows, not a local web page. The demo runner opens a loopback URL, so D demos need a different "run and watch" mode.
 . *Install scripts.* Demo installs run the package's own install scripts after confirmation. Offer an option to skip them?
 . *Demo inside the app.* Demos open in the default browser. Should the desktop app also show them in its own window?
-. *Ibex change.* The Start menu and Installed apps change is on ibex-install-builder branch `agent/nsis-start-menu`, not merged. The installer built here uses a local ibex built from that branch.
+. *Ibex change.* Resolved 2026-12-15: the Start menu, Installed apps, and `app-kind` changes are merged into ibex-install-builder main, and release CI builds Ibex from that commit.
