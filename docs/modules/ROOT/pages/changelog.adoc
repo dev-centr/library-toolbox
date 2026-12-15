@@ -13,6 +13,7 @@
 
 * Fixed `connection forcibly closed` (10054) errors and timed-out requests (10060) when the desktop sent several requests at once. The engine's accept loop handed every connection thread a delegate over one shared socket variable, so a new connection could replace or close the socket an earlier thread was still answering. Each accepted socket is now passed to its own thread as a function parameter.
 * Regression test: the engine serves 32 parallel raw-socket requests for 5 rounds and every one must answer `HTTP/1.1 200`.
+* `scripts/build-payload.ps1` takes the desktop executable from `CARGO_TARGET_DIR` when that variable is set, so the installer can be built with Cargo output on another drive.
 
 === In-app demo views generated from library source
 

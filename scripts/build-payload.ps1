@@ -37,7 +37,9 @@ try {
   }
 } finally { Pop-Location }
 
-$app = Join-Path $repo "desktop\src-tauri\target\release\library-toolbox-desktop.exe"
+# Cargo writes to CARGO_TARGET_DIR when it is set (for example, to keep build output off a full drive).
+$target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $repo "desktop\src-tauri\target" }
+$app = Join-Path $target "release\library-toolbox-desktop.exe"
 $engine = Join-Path $repo "libtoolbox.exe"
 foreach ($f in @($app, $engine)) { if (-not (Test-Path $f)) { throw "Missing build output: $f" } }
 Copy-Item -Force $app (Join-Path $payload "LibraryToolbox.exe")
