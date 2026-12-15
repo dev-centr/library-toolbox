@@ -53,6 +53,66 @@ export interface LibraryDetail extends Omit<LibraryCard, "registries"> {
   examples: Link[];
   related: RelatedLibrary[];
   demoRun: DemoRunInfo | null;
+  demoView: DemoViewInfo | null;
+}
+
+export interface DemoViewInfo {
+  ecosystem: string;
+  available: boolean;
+  reason: string;
+}
+
+export interface ViewTheme {
+  id: string;
+  name: string;
+  mode: string;
+  source: string;
+  files: string[];
+}
+
+export interface DemoViewState {
+  id: string;
+  status: string;
+  message: string;
+  ecosystem: string;
+  port: number;
+  url: string;
+  sandbox: string;
+  fetched: boolean;
+  theme: string;
+  renders: number;
+  themesFrom: string;
+  shippedLayout: boolean;
+  layoutNote: string;
+  components: number;
+  themes: ViewTheme[];
+  log: string[];
+}
+
+export interface DemoViewPlan {
+  id: string;
+  available: boolean;
+  reason: string;
+  ecosystem: string;
+  sandbox: string;
+  fetched: boolean;
+  steps: DemoStep[];
+  note: string;
+  state: DemoViewState;
+}
+
+export interface StyleFile {
+  path: string;
+  text: string;
+  language: string;
+  edited: boolean;
+}
+
+export interface ViewComponent {
+  name: string;
+  tag: string;
+  props: number;
+  renderable: boolean;
 }
 
 export interface DemoRunInfo {
@@ -193,6 +253,18 @@ export const api = {
   demoStart: (id: string) => call<DemoState>("POST", `/v1/libraries/${q(id)}/demo-start`, { confirm: true }),
   demoStop: (id: string) => call<DemoState>("POST", `/v1/demos/${q(id)}/stop`, {}),
   demoClean: (id: string) => call<DemoState>("POST", `/v1/demos/${q(id)}/cleanup`, { confirm: true }),
+  viewPlan: (id: string) => call<DemoViewPlan>("GET", "/v1/libraries/" + q(id) + "/demo-view"),
+  viewStatus: (id: string) => call<DemoViewState>("GET", "/v1/demo-views/" + q(id) + "/status"),
+  viewStart: (id: string) => call<DemoViewState>("POST", "/v1/libraries/" + q(id) + "/demo-view-start", { confirm: true }),
+  viewStop: (id: string) => call<DemoViewState>("POST", "/v1/demo-views/" + q(id) + "/stop", {}),
+  viewClean: (id: string) => call<DemoViewState>("POST", "/v1/demo-views/" + q(id) + "/cleanup", { confirm: true }),
+  viewTheme: (id: string, theme: string) => call<DemoViewState>("POST", "/v1/demo-views/" + q(id) + "/theme", { theme }),
+  viewStyle: (id: string, file: string, text: string, revert: boolean) =>
+    call<DemoViewState>("POST", "/v1/demo-views/" + q(id) + "/style", { file, text, revert }),
+  viewStyles: (id: string, theme: string) =>
+    call<{ theme: string; files: StyleFile[] }>("GET", "/v1/demo-views/" + q(id) + "/styles?theme=" + q(theme)),
+  viewRender: (id: string) => call<{ png: string; theme: string; renders: number }>("GET", "/v1/demo-views/" + q(id) + "/render"),
+  viewManifest: (id: string) => call<{ kdl: string; components: ViewComponent[] }>("GET", "/v1/demo-views/" + q(id) + "/manifest"),
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   appInfo: () => invoke<AppInfo>("app_info"),
   catalogLibrary: (id: string) => invoke<CatalogLibrary>("catalog_library", { id }),

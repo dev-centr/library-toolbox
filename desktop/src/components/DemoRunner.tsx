@@ -2,7 +2,6 @@ import { createSignal, For, onSettled, Show } from "solid-js";
 import type { Component } from "solid-js";
 
 import { api, type DemoPlan, type DemoState, type LibraryDetail } from "~/api";
-import { ExternalIcon } from "./Icons";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 
@@ -93,7 +92,7 @@ export const DemoRunner: Component<{ lib: LibraryDetail }> = (props) => {
       <CardHeader>
         <CardTitle>Run the demo locally</CardTitle>
         <CardDescription>
-          Fetches this library's demo into a sandbox folder on this computer and runs it on 127.0.0.1, so you can
+          Fetches this library's demo into a sandbox folder on this computer and runs it on 127.0.0.1 and shows it here, so you can
           check it yourself. Nothing is downloaded or run until you confirm.
         </CardDescription>
       </CardHeader>
@@ -115,12 +114,6 @@ export const DemoRunner: Component<{ lib: LibraryDetail }> = (props) => {
         <div class="flex flex-wrap gap-2">
           <Show when={runnable() && !asking() && status() !== "running" && !busy(status())}>
             <Button onClick={review}>Review commands...</Button>
-          </Show>
-          <Show when={status() === "running" && state()?.url}>
-            <Button onClick={() => api.openUrl(state()!.url)}>
-              Open demo
-              <ExternalIcon />
-            </Button>
           </Show>
           <Show when={status() === "running" || busy(status())}>
             <Button variant="outline" onClick={stop}>Stop</Button>
@@ -148,6 +141,23 @@ export const DemoRunner: Component<{ lib: LibraryDetail }> = (props) => {
             <div class="flex gap-2">
               <Button onClick={confirmRun}>Confirm and run</Button>
               <Button variant="outline" onClick={() => setAsking(false)}>Cancel</Button>
+            </div>
+          </div>
+        </Show>
+
+        <Show when={status() === "running" && state()?.url}>
+          <div class="lt-demo-skeleton">
+            <div class="lt-demo-toolbar">
+              <span class="text-sm">Shipped demo, shown inside Library Toolbox</span>
+              <span class="ml-auto font-mono text-xs text-muted-foreground">{state()!.url}</span>
+            </div>
+            <div class="lt-demo-render">
+              <iframe
+                class="lt-demo-frame"
+                title={props.lib.name + " shipped demo"}
+                src={state()!.url}
+                sandbox="allow-scripts allow-same-origin allow-forms"
+              />
             </div>
           </div>
         </Show>

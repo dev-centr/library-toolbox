@@ -5,6 +5,7 @@ import { api, type LibraryDetail, type RegistryDetail } from "~/api";
 import { back, go, toggleSaved, version } from "~/store";
 import { ArrowLeftIcon, CopyIcon, ExternalIcon, StarIcon } from "./Icons";
 import { DemoRunner } from "./DemoRunner";
+import { DemoView } from "./DemoView";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
@@ -174,7 +175,11 @@ const Body: Component<{ lib: LibraryDetail }> = (props) => (
       </CardContent>
     </Card>
 
-    <DemoRunner lib={props.lib} />
+    <DemoView lib={props.lib} />
+
+    <Show when={props.lib.demoRun}>
+      <DemoRunner lib={props.lib} />
+    </Show>
 
     <Show when={props.lib.related.length > 0}>
       <Card>
