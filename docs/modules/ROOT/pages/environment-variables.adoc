@@ -25,6 +25,10 @@
 |`disabled` turns off the update check.
 |checks when asked
 
+|`LIBTOOLBOX_CATALOG_URL`
+|PackageHub catalog API base the desktop reads when a `libtoolbox://` link opens a library. Must be `https://`, or `http://` on 127.0.0.1 or localhost.
+|`https://packagehub.dev/api/catalog/v1`
+
 |`LIBTOOLBOX_BUILD_ID`
 |Build-time only: short commit id shown in About.
 |`dev`

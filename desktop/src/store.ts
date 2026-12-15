@@ -7,6 +7,8 @@ export type View =
   | { kind: "shelf" }
   | { kind: "saved" }
   | { kind: "library"; id: string }
+  | { kind: "catalog"; id: string; ecosystem: string; version?: string }
+  | { kind: "link-error"; url: string; message: string }
   | { kind: "help" }
   | { kind: "about" };
 

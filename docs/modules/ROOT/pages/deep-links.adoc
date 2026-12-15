@@ -1,0 +1,37 @@
+= Deep links from PackageHub
+:description: How Library Toolbox opens libtoolbox:// links from the PackageHub Library Store.
+
+The PackageHub Library Store on https://packagehub.dev has an *Open in Library Toolbox* button on every library page. The button is a `libtoolbox://` link. The scheme is defined in the PackageHub docs (*Deep links*); this page covers the app side.
+
+== Link form
+
+----
+libtoolbox://library/<ecosystem>/<id>
+libtoolbox://library/<ecosystem>/<id>?version=<version>
+----
+
+* `<id>` is the PackageHub catalog id and `<ecosystem>` its ecosystem id. Both use lowercase letters, digits, `.`, `_` and `-` only.
+* `version` preselects a version for the download button.
+* Any other form shows a "This link did not open a library" page. A link never runs a command, never installs anything, and cannot choose the server the app reads from.
+
+== What happens
+
+. Windows and Linux: the app registers `libtoolbox://` for the current user every time it starts, through the Tauri deep-link plugin (`register_all`). The Ibex installer needs no change and no admin rights. macOS registers the scheme from the bundle (`plugins.deep-link` in `tauri.conf.json`).
+. Only one Library Toolbox window runs. A link clicked while it is open goes to that window (Tauri single-instance plugin with its `deep-link` feature), which comes to the front.
+. `src-tauri/src/deeplink.rs` parses and checks the URL, keeps it until the window listens, and emits a `deep-link` event.
+. The window shows the library: Rust reads `<catalog>/libraries/<id>` from the PackageHub catalog API (`catalog_library` command) and the page lists the summary, license, install commands and versions, with a download button for the upstream file and links to the Library Store page and the repository.
+
+The catalog base is `https://packagehub.dev/api/catalog/v1`, or `LIBTOOLBOX_CATALOG_URL` (see xref:environment-variables.adoc[Environment variables]).
+
+== Try it
+
+With the app installed, open `libtoolbox://library/d/dew` from a browser address bar, or run `start libtoolbox://library/d/dew` in a Windows terminal.
+
+== Tests
+
+`cargo test` in `desktop/src-tauri` covers the parser: accepted forms, refused schemes and paths, bad ids and versions, picking the link out of a launch's arguments, and the catalog host rule.
+
+== Not done yet
+
+* The `packagehub` catalog provider in the engine (shelves fed from PackageHub instead of the sample catalog) is separate work. Today a deep-linked library opens in its own page even when the local catalog does not list it.
+* Downloads open in the default browser; the app does not save or unpack them itself.

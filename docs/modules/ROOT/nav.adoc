@@ -4,6 +4,7 @@
 * xref:demo-runner.adoc[Local demo runner]
 * xref:api-v1.adoc[Engine API v1]
 * xref:packagehub-integration.adoc[PackageHub integration]
+* xref:deep-links.adoc[Deep links from PackageHub]
 * xref:installer-and-release.adoc[Installer and release]
 * xref:environment-variables.adoc[Environment variables]
 * xref:open-questions.adoc[Open questions]

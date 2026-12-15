@@ -34,6 +34,10 @@ Rules: ids are stable slugs; a response carries an `etag`; relations always name
 
 Someone has to build and curate this on the PackageHub side (database, import path, who may add a library). See xref:open-questions.adoc[Open questions].
 
+== Update 2026-12-15
+
+The catalog API read endpoints are live at `https://packagehub.dev/api/catalog/v1`, and the Library Store web catalog at https://packagehub.dev links into this app with `libtoolbox://library/<ecosystem>/<id>`. The desktop opens those links and reads the library from the API (xref:deep-links.adoc[Deep links from PackageHub]). The engine's `packagehub` provider is still to do.
+
 == Update 2026-12-14
 
 The catalog API spec is now written in the PackageHub docs (*Catalog API*, branch `agent/catalog-api` in `dev-centr/packagehub`). It covers several ecosystems, screenshots, example sites, runnable demos, library registration, demo hosting, and sign-in through DevCentr's login flow. The server is not implemented yet. See xref:product-map.adoc[Product map].
