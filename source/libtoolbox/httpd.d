@@ -7,6 +7,19 @@ import std.uri : decodeComponent;
 
 import std.socket : Socket;
 
+/// True when the last POSIX socket call was interrupted by a signal (e.g., GC stop-the-world).
+package bool wasInterrupted() nothrow @nogc
+{
+	version (Posix)
+	{
+		import core.stdc.errno : errno, EINTR;
+
+		return errno == EINTR;
+	}
+	else
+		return false;
+}
+
 /// A parsed request.
 struct Request
 {
@@ -64,6 +77,8 @@ bool readRequest(Socket s, out Request r, size_t maxBody = 1024 * 1024)
 	while (headEnd < 0)
 	{
 		auto n = s.receive(chunk[]);
+		if (n == Socket.ERROR && wasInterrupted())
+			continue;
 		if (n <= 0)
 			return false;
 		buf ~= chunk[0 .. n];
@@ -104,6 +119,8 @@ bool readRequest(Socket s, out Request r, size_t maxBody = 1024 * 1024)
 	while (body_.length < len)
 	{
 		auto n = s.receive(chunk[]);
+		if (n == Socket.ERROR && wasInterrupted())
+			continue;
 		if (n <= 0)
 			return false;
 		body_ ~= chunk[0 .. n];
@@ -119,6 +136,8 @@ void sendAll(Socket s, const(void)[] data)
 	while (b.length)
 	{
 		auto n = s.send(b);
+		if (n == Socket.ERROR && wasInterrupted())
+			continue;
 		if (n <= 0)
 			throw new Exception("send failed");
 		b = b[n .. $];
@@ -184,6 +203,8 @@ Response call(ushort port, string method, string path, string body_ = "", string
 	for (;;)
 	{
 		auto n = s.receive(chunk[]);
+		if (n == Socket.ERROR && wasInterrupted())
+			continue;
 		if (n <= 0)
 			break;
 		all ~= chunk[0 .. n];

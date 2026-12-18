@@ -645,6 +645,8 @@ unittest
 			while (true)
 			{
 				auto n = s.receive(buf[]);
+				if (n == Socket.ERROR && wasInterrupted())
+					continue;
 				if (n <= 0)
 					break;
 				all ~= cast(string) buf[0 .. n].idup;
