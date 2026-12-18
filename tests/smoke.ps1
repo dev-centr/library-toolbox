@@ -2,12 +2,12 @@
 .SYNOPSIS
   End-to-end smoke test of the engine and CLI with a private state dir and port.
 .DESCRIPTION
-  Runs headless (no console windows). Needs a built libtoolbox.exe in the repo root:
+  Runs headless (no console windows). Needs a built library.exe in the repo root:
   dub build --build=release --compiler=ldc2
 #>
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
-$exe = Join-Path $repo $(if ($IsLinux -or $IsMacOS) { "libtoolbox" } else { "libtoolbox.exe" })
+$exe = Join-Path $repo $(if ($IsLinux -or $IsMacOS) { "library" } else { "library.exe" })
 if (-not (Test-Path $exe)) { throw "Build first: dub build --build=release --compiler=ldc2 ($exe is missing)" }
 
 $state = Join-Path ([IO.Path]::GetTempPath()) ("libtoolbox-smoke-" + [guid]::NewGuid().ToString("N"))
@@ -17,7 +17,11 @@ $failed = 0
 function Check([string]$name, [bool]$ok) {
   if ($ok) { Write-Host "ok   $name" } else { Write-Host "FAIL $name"; $script:failed++ }
 }
-function Run([string[]]$a) { (& $exe @a 2>&1 | Out-String) }
+function Run([string[]]$a) {
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try { (& $exe @a 2>&1 | Out-String) } finally { $ErrorActionPreference = $prev }
+}
 
 try {
   $out = Run @("--version")
@@ -48,6 +52,8 @@ try {
   # HTTP guard: a wrong Host header is refused, a POST without the client header is refused.
   $h = (Invoke-WebRequest -Uri "http://127.0.0.1:17391/v1/engine" -UseBasicParsing).StatusCode
   Check "GET /v1/engine" ($h -eq 200)
+  $b = (Invoke-WebRequest -Uri "http://127.0.0.1:17391/v1/bootstrap" -UseBasicParsing).Content | ConvertFrom-Json
+  Check "GET /v1/bootstrap returns ecosystems and libraries" (($b.ecosystems.Count -ge 1) -and ($b.libraries.Count -ge 2))
   $code = 0
   try { Invoke-WebRequest -Uri "http://127.0.0.1:17391/v1/sync" -Method Post -Body "{}" -ContentType "application/json" -UseBasicParsing | Out-Null } catch { $code = [int]$_.Exception.Response.StatusCode }
   Check "POST without client header is 403" ($code -eq 403)

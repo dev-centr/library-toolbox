@@ -3,7 +3,7 @@
 // copies this file and contract.kdl into dist/payload/ next to the staged app and runs ibex there.
 installer {
     name "Library Toolbox"
-    version "0.2.0"
+    version "0.2.1"
     id "org.devcentr.LibraryToolbox"
     publisher "DevCentr"
     description "Browse and pick the libraries developers reach for in each ecosystem."
@@ -15,7 +15,7 @@ installer {
     path-mode "shim"
     shim-scope "user"
     shims {
-        shim "libtoolbox" target="engine/libtoolbox.exe"
+        shim "library" target="engine/library.exe"
     }
     extras {
         installDir "$LOCALAPPDATA\\Programs\\LibraryToolbox"

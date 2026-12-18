@@ -9,7 +9,7 @@
 !AGENTS.md
 !dub.sdl
 !dub.selections.json
-!help.sdl
+!help.kdl
 !source/
 !source/**
 !tests/
@@ -33,6 +33,8 @@ desktop/src-tauri/engine/
 !.devcentr/**
 !scripts/
 !scripts/**
+!assets/
+!assets/**
 !packaging/
 !packaging/**
 .dub/

@@ -6,15 +6,14 @@ import std.array : array;
 import std.file : DirEntry, dirEntries, exists, isDir, readText, SpanMode;
 import std.path : buildPath;
 import std.string : toLower;
-import std.variant : VariantException;
 
-import sdlang : parseSource, Tag, Value;
+import kdl : KdlDocument, KdlNode, KdlValue, KdlValueKind, parseKdl;
 
 import libtoolbox.model;
 import libtoolbox.paths : stateDir;
 
-/// The built-in provider: authored SDL compiled into the engine so a fresh install works offline.
-private immutable string seedSdl = import("seed.sdl");
+/// The built-in provider: authored KDL compiled into the engine so a fresh install works offline.
+private immutable string seedKdl = import("seed.kdl");
 
 /// Everything the engine can show, merged from providers (later providers win by id).
 struct Catalog
@@ -61,23 +60,23 @@ struct Catalog
 	}
 }
 
-private string valueString(Value v)
+private string valueString(const KdlValue v)
 {
-	if (v.convertsTo!string)
-		return v.get!string;
+	if (v.kind == KdlValueKind.string_)
+		return v.asString;
 	return v.toString();
 }
 
-private string firstValue(Tag t)
+private string firstValue(const ref KdlNode t)
 {
-	return t.values.length ? valueString(t.values[0]) : "";
+	return t.arguments.length ? valueString(t.arguments[0]) : "";
 }
 
-private string attr(Tag t, string name, string def = "")
+private string attr(const ref KdlNode t, string name, string def = "")
 {
-	foreach (a; t.all.attributes)
-		if (a.name == name)
-			return valueString(a.value);
+	auto p = t.property(name);
+	if (p !is null)
+		return valueString(p.value);
 	return def;
 }
 
@@ -93,14 +92,14 @@ private string[] splitList(string s)
 	return o;
 }
 
-private Link parseLink(Tag t)
+private Link parseLink(const ref KdlNode t)
 {
-	return Link(t.values.length > 0 ? valueString(t.values[0]) : "",
-			t.values.length > 1 ? valueString(t.values[1]) : "");
+	return Link(t.arguments.length > 0 ? valueString(t.arguments[0]) : "",
+			t.arguments.length > 1 ? valueString(t.arguments[1]) : "");
 }
 
-/// Parse a demo-run tag: attributes kind, fetch, repo, ref, create, dir, serve, open; children install and run.
-private DemoRun parseDemoRun(Tag t)
+/// Parse a demo-run node: properties kind, fetch, repo, ref, create, dir, serve, open; children install and run.
+private DemoRun parseDemoRun(const ref KdlNode t)
 {
 	DemoRun d;
 	d.present = true;
@@ -112,7 +111,7 @@ private DemoRun parseDemoRun(Tag t)
 	d.dir = attr(t, "dir");
 	d.serve = attr(t, "serve");
 	d.openPath = attr(t, "open");
-	foreach (k; t.all.tags)
+	foreach (k; t.children)
 	{
 		if (k.name == "install")
 			d.install ~= firstValue(k);
@@ -122,15 +121,15 @@ private DemoRun parseDemoRun(Tag t)
 	return d;
 }
 
-/// Parse a demo-view tag: attributes ecosystem, repo, ref; children install, build, script, module, style.
-private DemoView parseDemoView(Tag t)
+/// Parse a demo-view node: properties ecosystem, repo, ref; children install, build, script, module, style.
+private DemoView parseDemoView(const ref KdlNode t)
 {
 	DemoView d;
 	d.present = true;
 	d.ecosystem = attr(t, "ecosystem", "web-components");
 	d.repo = attr(t, "repo");
 	d.ref_ = attr(t, "ref");
-	foreach (k; t.all.tags)
+	foreach (k; t.children)
 	{
 		if (k.name == "install")
 			d.install ~= firstValue(k);
@@ -145,19 +144,19 @@ private DemoView parseDemoView(Tag t)
 	}
 	return d;
 }
-/// Parse one SDL catalog document. Unknown tags are ignored so a newer file still loads.
-Catalog parseCatalog(string text, string provider, string filename = "catalog.sdl")
+/// Parse one KDL catalog document. Unknown nodes are ignored so a newer file still loads.
+Catalog parseCatalog(string text, string provider, string filename = "catalog.kdl")
 {
 	Catalog c;
-	Tag root;
+	KdlDocument root;
 	try
-		root = parseSource(text, filename);
+		root = parseKdl(text);
 	catch (Exception e)
 	{
 		c.warnings ~= filename ~ ": " ~ e.msg;
 		return c;
 	}
-	foreach (t; root.all.tags)
+	foreach (t; root.nodes)
 	{
 		switch (t.name)
 		{
@@ -165,7 +164,7 @@ Catalog parseCatalog(string text, string provider, string filename = "catalog.sd
 			Ecosystem e;
 			e.id = firstValue(t);
 			e.name = attr(t, "name", e.id);
-			foreach (k; t.all.tags)
+			foreach (k; t.children)
 				if (k.name == "summary")
 					e.summary = firstValue(k);
 			c.ecosystems ~= e;
@@ -175,7 +174,7 @@ Catalog parseCatalog(string text, string provider, string filename = "catalog.sd
 			co.id = firstValue(t);
 			co.ecosystem = attr(t, "ecosystem");
 			co.name = attr(t, "name", co.id);
-			foreach (k; t.all.tags)
+			foreach (k; t.children)
 				if (k.name == "summary")
 					co.summary = firstValue(k);
 			c.collections ~= co;
@@ -187,7 +186,7 @@ Catalog parseCatalog(string text, string provider, string filename = "catalog.sd
 			l.ecosystem = attr(t, "ecosystem");
 			l.collections = splitList(attr(t, "collections"));
 			l.provider = provider;
-			foreach (k; t.all.tags)
+			foreach (k; t.children)
 			{
 				switch (k.name)
 				{
@@ -213,7 +212,7 @@ Catalog parseCatalog(string text, string provider, string filename = "catalog.sd
 					l.packagehubUrl = firstValue(k);
 					break;
 				case "tag":
-					foreach (v; k.values)
+					foreach (v; k.arguments)
 						l.tags ~= valueString(v);
 					break;
 				case "registry":
@@ -279,10 +278,10 @@ private void upsert(T)(ref T[] list, T item)
 /// The bundled seed catalog.
 Catalog seedCatalog()
 {
-	return parseCatalog(seedSdl, "seed", "catalog/seed.sdl");
+	return parseCatalog(seedKdl, "seed", "catalog/seed.kdl");
 }
 
-/// Seed plus every `*.sdl` under `<stateDir>/catalogs/` (user-authored or cached provider output).
+/// Seed plus every `*.kdl` under `<stateDir>/catalogs/` (user-authored or cached provider output).
 Catalog loadAll(string dir = "")
 {
 	auto c = seedCatalog();
@@ -290,7 +289,7 @@ Catalog loadAll(string dir = "")
 	if (exists(d) && isDir(d))
 	{
 		string[] files;
-		foreach (DirEntry e; dirEntries(d, "*.sdl", SpanMode.shallow))
+		foreach (DirEntry e; dirEntries(d, "*.kdl", SpanMode.shallow))
 			files ~= e.name;
 		files.sort();
 		foreach (f; files)

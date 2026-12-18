@@ -19,7 +19,7 @@ permissions:
 env:
   # Ibex is built from source at this dev-centr/ibex-install-builder commit (main), which has the
   # app-kind and start-menu-shortcut keys, so a Library Toolbox release does not wait on an Ibex release.
-  IBEX_REF: 7c0e9f38f74eef8aa1fc682aec493bbfbaf2f7fb
+  IBEX_REF: 75d305b6008f41ffb8d9755cf693d3b609999f72
   WINGET_ID: DevCentr.LibraryToolbox
   INSTALLER_NAME: LibraryToolbox-windows-x64-setup.exe
 
@@ -120,7 +120,7 @@ jobs:
         with:
           name: Library Toolbox ${{ steps.version.outputs.version }}
           body: |
-            Windows x64 installer for Library Toolbox. One installer ships both halves: the desktop app (`LibraryToolbox.exe`, Start menu shortcut) and the engine and CLI (`engine\libtoolbox.exe`), with the `libtoolbox` command put on PATH through the user shim folder. Per-user install, no administrator prompt; remove it from Windows Installed apps.
+            Windows x64 installer for Library Toolbox. One installer ships both halves: the desktop app (`LibraryToolbox.exe`, Start menu shortcut) and the engine and CLI (`engine\library.exe`), with the `library` command put on PATH through the user shim folder. Per-user install, no administrator prompt; remove it from Windows Installed apps.
 
             Verify the download against `SHA256SUMS.txt`. Changelog: https://github.com/dev-centr/library-toolbox/blob/main/docs/modules/ROOT/pages/changelog.adoc
           generate_release_notes: true

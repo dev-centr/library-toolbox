@@ -1,8 +1,8 @@
-import { createMemo, createSignal, For, Loading, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { Component } from "solid-js";
 
 import { api, type LibraryDetail, type RegistryDetail } from "~/api";
-import { back, go, toggleSaved, version } from "~/store";
+import { back, go, libraries, libraryDetails, loadLibraryDetail, refreshBootstrap, toggleSaved, version } from "~/store";
 import { ArrowLeftIcon, CopyIcon, ExternalIcon, StarIcon } from "./Icons";
 import { DemoRunner } from "./DemoRunner";
 import { DemoView } from "./DemoView";
@@ -211,10 +211,43 @@ const Body: Component<{ lib: LibraryDetail }> = (props) => (
 );
 
 export const LibraryDetails: Component<{ id: string }> = (props) => {
-  const lib = createMemo(() => {
-    version();
-    return api.library(props.id);
-  });
+  const lib = createMemo(() => libraryDetails()[props.id] ?? null);
+  const cachedCard = createMemo(() => libraries().find((l) => l.id === props.id) ?? null);
+  const [loading, setLoading] = createSignal(false);
+  const [error, setError] = createSignal("");
+
+  const retry = async () => {
+    setError("");
+    setLoading(true);
+    try {
+      await refreshBootstrap({ ensure: true });
+      await loadLibraryDetail(props.id);
+    } catch (e) {
+      if (!libraryDetails()[props.id]) setError(String(e));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  createEffect(
+    () => [props.id, version()] as const,
+    ([id]) => {
+      let cancelled = false;
+      setError("");
+      if (!libraryDetails()[id]) setLoading(true);
+      loadLibraryDetail(id)
+        .catch((e) => {
+          if (!cancelled && !libraryDetails()[id]) setError(String(e));
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    },
+  );
+
   return (
     <div class="flex flex-col gap-4">
       <div>
@@ -223,9 +256,51 @@ export const LibraryDetails: Component<{ id: string }> = (props) => {
           Back
         </Button>
       </div>
-      <Loading fallback={<p class="text-muted-foreground">Loading...</p>}>
-        <Body lib={lib()} />
-      </Loading>
+      <Show
+        when={lib()}
+        fallback={
+          <Show
+            when={error()}
+            fallback={<p class="text-muted-foreground">{loading() ? "Loading..." : "Library details unavailable."}</p>}
+          >
+            <div class="flex max-w-2xl flex-col gap-4">
+              <Show when={cachedCard()}>
+                {(card) => (
+                  <Card>
+                    <CardHeader class="flex-row items-start justify-between gap-4">
+                      <div>
+                        <CardTitle>{card().name}</CardTitle>
+                        <CardDescription class="mt-1">{card().summary}</CardDescription>
+                      </div>
+                      <Button
+                        variant={card().saved ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => toggleSaved(card().id, card().saved)}
+                      >
+                        <StarIcon filled={card().saved} />
+                        {card().saved ? "In My toolbox" : "Add to My toolbox"}
+                      </Button>
+                    </CardHeader>
+                    <CardContent class="flex flex-wrap gap-1.5">
+                      <For each={card().registries}>{(r) => <Badge variant="subtle">{r.registry}</Badge>}</For>
+                      <For each={card().tags}>{(t) => <Badge variant="outline">{t}</Badge>}</For>
+                    </CardContent>
+                  </Card>
+                )}
+              </Show>
+              <div class="rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm">
+                <p class="font-medium text-destructive">Full details unavailable while disconnected</p>
+                <p class="mt-1 text-muted-foreground">{error()}</p>
+                <Button class="mt-3" size="sm" variant="outline" onClick={() => void retry()}>
+                  Reconnect &amp; retry
+                </Button>
+              </div>
+            </div>
+          </Show>
+        }
+      >
+        {(detail) => <Body lib={detail()} />}
+      </Show>
     </div>
   );
 };

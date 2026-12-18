@@ -40,9 +40,9 @@ try {
 # Cargo writes to CARGO_TARGET_DIR when it is set (for example, to keep build output off a full drive).
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $repo "desktop\src-tauri\target" }
 $app = Join-Path $target "release\library-toolbox-desktop.exe"
-$engine = Join-Path $repo "libtoolbox.exe"
+$engine = Join-Path $repo "library.exe"
 foreach ($f in @($app, $engine)) { if (-not (Test-Path $f)) { throw "Missing build output: $f" } }
 Copy-Item -Force $app (Join-Path $payload "LibraryToolbox.exe")
-Copy-Item -Force $engine (Join-Path $payload "engine\libtoolbox.exe")
+Copy-Item -Force $engine (Join-Path $payload "engine\library.exe")
 Copy-Item -Force (Join-Path $repo "LICENSE") (Join-Path $payload "LICENSE")
 Write-Host "Payload staged at $payload"

@@ -15,7 +15,7 @@ Pick a shelf (for example Web, then Scrollytelling), read a card per library, an
 
 === Built with
 
-* D (engine and CLI) with ProHelp and sdlang-d
+* D (engine and CLI) with ProHelp and kdl-d
 * Tauri 2 (desktop shell)
 * SolidJS 2, Kobalte, Tailwind
 
@@ -28,7 +28,7 @@ Windows x64: download `LibraryToolbox-windows-x64-setup.exe` from https://github
 winget install DevCentr.LibraryToolbox
 ----
 
-The installer is per user (no administrator prompt) and always ships both the desktop app (`LibraryToolbox.exe`, with a Start menu shortcut) and the engine and CLI (`engine\libtoolbox.exe`, on PATH as the `libtoolbox` command through the user shim folder). It also adds an entry in Windows *Installed apps*.
+The installer is per user (no administrator prompt) and always ships both the desktop app (`LibraryToolbox.exe`, with a Start menu shortcut) and the engine and CLI (`engine\library.exe`, on PATH as the `library` command through the user shim folder). It also adds an entry in Windows *Installed apps*.
 
 == Getting started
 
@@ -37,14 +37,14 @@ To build from source you need LDC and DUB; for the desktop app, Node.js, pnpm, R
 [source,powershell]
 ----
 dub build --compiler=ldc2
-.\libtoolbox.exe list
-.\libtoolbox.exe show scrollama
+.\library.exe list
+.\library.exe show scrollama
 cd desktop; pnpm install; cargo tauri dev
 ----
 
 == Usage
 
-`libtoolbox list`, `show <id>`, `save <id>`, `unsave <id>`, `sync`, `demo`, `engine`. Run `libtoolbox --help` for the options. The engine starts by itself and keeps running when you close the window.
+`library list`, `show <id>`, `save <id>`, `unsave <id>`, `sync`, `demo`, `engine`. Run `library --help` for the options. The engine starts by itself and keeps running when you close the window.
 
 == Documentation
 
@@ -59,8 +59,8 @@ See link:docs/modules/ROOT/pages/changelog.adoc[the changelog].
 
 == Product essentials
 
-* Version: shown in *About* and `libtoolbox --version`.
-* Help: the in-app *Help* page and `libtoolbox --help`.
+* Version: shown in *About* and `library --version`.
+* Help: the in-app *Help* page and `library --help`.
 * Updates: *Check for updates* in *About* (check only for now).
 * Uninstall: through Windows *Installed apps*, or `winget uninstall DevCentr.LibraryToolbox`.
 

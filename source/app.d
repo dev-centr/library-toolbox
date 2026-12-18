@@ -7,11 +7,11 @@ import prohelp.intercept : intercept, interceptHelp;
 
 import libtoolbox.cli : EngineUnavailable, run, UsageException;
 
-private immutable string embeddedHelpSdl = import("help.sdl");
+private immutable string embeddedHelpKdl = import("help.kdl");
 
 int main(string[] args)
 {
-	auto helpCfg = InterceptConfig.fromContent(embeddedHelpSdl, "help.sdl");
+	auto helpCfg = InterceptConfig.fromContent(embeddedHelpKdl, "help.kdl");
 	if (args.length < 2)
 	{
 		intercept([args[0], "-help"], helpCfg);
@@ -24,17 +24,17 @@ int main(string[] args)
 		return run(args);
 	catch (UsageException e)
 	{
-		stderr.writeln("libtoolbox: ", e.msg);
+		stderr.writeln("library: ", e.msg);
 		return 2;
 	}
 	catch (EngineUnavailable e)
 	{
-		stderr.writeln("libtoolbox: ", e.msg);
+		stderr.writeln("library: ", e.msg);
 		return 3;
 	}
 	catch (Exception e)
 	{
-		stderr.writeln("libtoolbox: ", e.msg);
+		stderr.writeln("library: ", e.msg);
 		return 1;
 	}
 }

@@ -2,12 +2,13 @@
 module libtoolbox.engine;
 
 import core.thread : Thread;
-import core.time : dur;
+import core.time : dur, seconds;
 import std.algorithm : canFind, map;
 import std.array : array, split;
 import std.conv : to;
 import std.file : exists, mkdirRecurse, remove, write;
 import std.json;
+import std.parallelism : TaskPool, task;
 import std.path : buildPath;
 import std.process : environment, thisProcessID;
 import std.socket;
@@ -70,7 +71,7 @@ private Response ok(JSONValue j)
 	return Response(200, j.toString);
 }
 
-/// The engine state and router. Requests are serialized: the data is small and local.
+/// The engine state and router. `lock_` protects `cat_`, `saved_`, and `stop_` briefly without holding the lock across slow I/O or subprocess work.
 final class Engine
 {
 	private Catalog cat_;
@@ -97,14 +98,38 @@ final class Engine
 			return stop_;
 	}
 
-	/// Route one request. `guard` has already passed.
-	Response handle(const Request r)
+	private Catalog snapCatalog()
 	{
 		synchronized (lock_)
-			return handleLocked(r);
+			return cat_;
 	}
 
-	private Response handleLocked(const Request r)
+	private bool[string] snapSavedSet(out string[] orderedIds)
+	{
+		bool[string] s;
+		synchronized (lock_)
+		{
+			orderedIds = saved_.ids.dup;
+			foreach (id; orderedIds)
+				s[id] = true;
+		}
+		return s;
+	}
+
+	private bool isSaved(string id)
+	{
+		synchronized (lock_)
+			return saved_.has(id);
+	}
+
+	private bool setSaved(string id, bool save)
+	{
+		synchronized (lock_)
+			return save ? saved_.add(id) : saved_.remove_(id);
+	}
+
+	/// Route one request. `guard` has already passed.
+	Response handle(const Request r)
 	{
 		auto seg = r.path.split("/").map!(s => decodeSafe(s)).array;
 		// "/v1/x/y" splits to ["", "v1", "x", "y"]
@@ -121,34 +146,45 @@ final class Engine
 	private Response get(const Request r, string[] rest)
 	{
 		if (rest == ["engine"])
-			return ok(engineInfo());
+			return ok(engineInfo(snapCatalog()));
+		if (rest == ["bootstrap"])
+			return ok(bootstrap());
 		if (rest == ["ecosystems"])
-			return ok(ecosystems());
+			return ok(ecosystems(snapCatalog()));
 		if (rest == ["collections"])
 		{
+			auto c = snapCatalog();
 			JSONValue[] a;
 			auto eco = r.param("ecosystem");
-			foreach (c; cat_.collections)
-				if (!eco.length || c.ecosystem == eco)
-					a ~= collectionJson(c);
+			foreach (col; c.collections)
+				if (!eco.length || col.ecosystem == eco)
+					a ~= collectionJson(col);
 			return ok(JSONValue(["collections": JSONValue(a)]));
 		}
 		if (rest == ["libraries"])
 		{
+			auto c = snapCatalog();
+			string[] sIds;
+			auto sSet = snapSavedSet(sIds);
 			JSONValue[] a;
 			auto onlySaved = r.param("saved") == "true";
-			foreach (ref l; cat_.search(r.param("ecosystem"), r.param("collection"), r.param("tag"), r.param("q")))
-				if (!onlySaved || saved_.has(l.id))
-					a ~= cardJson(l, saved_.has(l.id));
+			foreach (ref l; c.search(r.param("ecosystem"), r.param("collection"), r.param("tag"), r.param("q")))
+			{
+				bool saved = (l.id in sSet) !is null;
+				if (!onlySaved || saved)
+					a ~= cardJson(l, saved);
+			}
 			return ok(JSONValue(["libraries": JSONValue(a)]));
 		}
 		if (rest.length == 2 && rest[0] == "libraries")
 		{
-			auto l = cat_.find(rest[1]);
+			auto c = snapCatalog();
+			auto l = c.find(rest[1]);
 			if (l is null)
 				return err(404, "not-found", "no library with id " ~ rest[1]);
-			return ok(detailJson(*l, saved_.has(l.id), (string id) {
-					auto o = cat_.find(id);
+			auto saved = isSaved(l.id);
+			return ok(detailJson(*l, saved, (string id) {
+					auto o = c.find(id);
 					return o is null ? "" : o.name;
 				}));
 		}
@@ -156,7 +192,8 @@ final class Engine
 			return ok(demos_.list());
 		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo")
 		{
-			auto l = cat_.find(rest[1]);
+			auto c = snapCatalog();
+			auto l = c.find(rest[1]);
 			if (l is null)
 				return err(404, "not-found", "no library with id " ~ rest[1]);
 			auto plan = planJson(l.id, l.demoRun);
@@ -167,7 +204,8 @@ final class Engine
 			return ok(demos_.status(rest[1]));
 		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo-view")
 		{
-			auto l = cat_.find(rest[1]);
+			auto c = snapCatalog();
+			auto l = c.find(rest[1]);
 			if (l is null)
 				return err(404, "not-found", "no library with id " ~ rest[1]);
 			auto plan = viewPlanJson(l.id, l.name, l.demoView);
@@ -205,12 +243,15 @@ final class Engine
 		}
 		if (rest == ["saved"])
 		{
+			auto c = snapCatalog();
+			string[] sIds;
+			snapSavedSet(sIds);
 			JSONValue[] a;
-			foreach (id; saved_.ids)
-				if (auto l = cat_.find(id))
+			foreach (id; sIds)
+				if (auto l = c.find(id))
 					a ~= cardJson(*l, true);
 			JSONValue j = JSONValue.emptyObject;
-			j["ids"] = JSONValue(saved_.ids.map!(i => JSONValue(i)).array);
+			j["ids"] = JSONValue(sIds.map!(i => JSONValue(i)).array);
 			j["libraries"] = JSONValue(a);
 			return ok(j);
 		}
@@ -221,9 +262,9 @@ final class Engine
 	{
 		if (rest.length == 3 && rest[0] == "libraries" && (rest[2] == "save" || rest[2] == "unsave"))
 		{
-			if (cat_.find(rest[1]) is null)
+			if (snapCatalog().find(rest[1]) is null)
 				return err(404, "not-found", "no library with id " ~ rest[1]);
-			auto changed = rest[2] == "save" ? saved_.add(rest[1]) : saved_.remove_(rest[1]);
+			auto changed = setSaved(rest[1], rest[2] == "save");
 			JSONValue j = JSONValue.emptyObject;
 			j["id"] = rest[1];
 			j["saved"] = rest[2] == "save";
@@ -232,7 +273,7 @@ final class Engine
 		}
 		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo-start")
 		{
-			auto l = cat_.find(rest[1]);
+			auto l = snapCatalog().find(rest[1]);
 			if (l is null)
 				return err(404, "not-found", "no library with id " ~ rest[1]);
 			if (!validLibraryId(l.id))
@@ -269,7 +310,7 @@ final class Engine
 		}
 		if (rest.length == 3 && rest[0] == "libraries" && rest[2] == "demo-view-start")
 		{
-			auto l = cat_.find(rest[1]);
+			auto l = snapCatalog().find(rest[1]);
 			if (l is null)
 				return err(404, "not-found", "no library with id " ~ rest[1]);
 			if (!validLibraryId(l.id))
@@ -331,20 +372,39 @@ final class Engine
 		}
 		if (rest == ["sync"])
 		{
-			cat_ = loadAll();
-			return ok(engineInfo());
+			auto nextCat = loadAll();
+			synchronized (lock_)
+				cat_ = nextCat;
+			return ok(engineInfo(nextCat));
 		}
 		if (rest == ["engine", "stop"])
 		{
 			demos_.stopAll();
 			views_.stopAll();
-			stop_ = true;
+			synchronized (lock_)
+				stop_ = true;
 			return ok(JSONValue(["stopping": true]));
 		}
 		return err(404, "not-found", "unknown route POST " ~ r.path);
 	}
 
-	private JSONValue engineInfo()
+	private JSONValue bootstrap()
+	{
+		auto c = snapCatalog();
+		string[] sIds;
+		auto sSet = snapSavedSet(sIds);
+		JSONValue[] libs;
+		foreach (ref l; c.search("", "", "", ""))
+			libs ~= cardJson(l, (l.id in sSet) !is null);
+		JSONValue j = JSONValue.emptyObject;
+		j["engine"] = engineInfo(c);
+		j["ecosystems"] = ecosystems(c)["ecosystems"];
+		j["libraries"] = JSONValue(libs);
+		j["savedIds"] = JSONValue(sIds.map!(i => JSONValue(i)).array);
+		return j;
+	}
+
+	private JSONValue engineInfo(const Catalog c)
 	{
 		JSONValue j = JSONValue.emptyObject;
 		j["schema"] = "library-toolbox/engine@1";
@@ -353,10 +413,10 @@ final class Engine
 		j["pid"] = thisProcessID;
 		j["port"] = port_;
 		j["stateDir"] = stateDir();
-		j["libraries"] = cat_.libraries.length;
-		j["warnings"] = JSONValue(cat_.warnings.map!(w => JSONValue(w)).array);
+		j["libraries"] = c.libraries.length;
+		j["warnings"] = JSONValue(c.warnings.map!(w => JSONValue(w)).array);
 		size_t[string] byProvider;
-		foreach (l; cat_.libraries)
+		foreach (l; c.libraries)
 			byProvider[l.provider]++;
 		JSONValue[] ps;
 		foreach (k, v; byProvider)
@@ -365,24 +425,24 @@ final class Engine
 		return j;
 	}
 
-	private JSONValue ecosystems()
+	private JSONValue ecosystems(const Catalog c)
 	{
 		JSONValue[] a;
-		foreach (e; cat_.ecosystems)
+		foreach (e; c.ecosystems)
 		{
 			JSONValue o = JSONValue.emptyObject;
 			o["id"] = e.id;
 			o["name"] = e.name;
 			o["summary"] = e.summary;
 			size_t n;
-			foreach (l; cat_.libraries)
+			foreach (l; c.libraries)
 				if (l.ecosystem == e.id)
 					n++;
 			o["libraries"] = n;
 			JSONValue[] cs;
-			foreach (c; cat_.collections)
-				if (c.ecosystem == e.id)
-					cs ~= collectionJson(c);
+			foreach (col; c.collections)
+				if (col.ecosystem == e.id)
+					cs ~= collectionJson(col);
 			o["collections"] = JSONValue(cs);
 			a ~= o;
 		}
@@ -436,7 +496,11 @@ void serve(Engine engine, ushort port)
 	auto listener = new TcpSocket();
 	listener.setOption(SocketOptionLevel.SOCKET, SocketOption.REUSEADDR, true);
 	listener.bind(new InternetAddress("127.0.0.1", port));
-	listener.listen(16);
+	listener.listen(64);
+	auto pool = new TaskPool(8);
+	pool.isDaemon = true;
+	scope (exit)
+		pool.finish(true);
 	auto info = buildPath(stateDir(), "engine.json");
 	mkdirRecurse(stateDir());
 	JSONValue j = JSONValue.emptyObject;
@@ -460,30 +524,33 @@ void serve(Engine engine, ushort port)
 		// wake up twice a second to notice a stop request
 		if (Socket.select(set, null, null, dur!"msecs"(500)) <= 0)
 			continue;
-		startConnection(engine, listener.accept(), port);
+		try
+			pool.put(task(&serveClient, engine, listener.accept(), port));
+		catch (Exception)
+		{
+		}
 	}
 }
 
-/// Serve one connection on its own thread. The socket is a parameter on purpose: a delegate created in
-/// the accept loop would share the loop's single client variable (D closures capture the enclosing
-/// frame, not each iteration), so concurrent connections closed each other's sockets: resets and hangs.
-private void startConnection(Engine engine, Socket client, ushort port)
+/// Serve one connection on a pooled worker thread.
+private void serveClient(Engine engine, Socket client, ushort port)
 {
-	new Thread({
-		scope (exit)
-			client.close();
-			try
-			{
-				Request req;
-				if (!readRequest(client, req))
-					return;
-				auto g = guard(req, port);
-				writeResponse(client, g.status != 0 ? g : engine.handle(req));
-			}
-			catch (Exception)
-			{
-			}
-		}).start();
+	scope (exit)
+		client.close();
+	try
+	{
+		client.setOption(SocketOptionLevel.TCP, SocketOption.TCP_NODELAY, true);
+		client.setOption(SocketOptionLevel.SOCKET, SocketOption.RCVTIMEO, 10.seconds);
+		client.setOption(SocketOptionLevel.SOCKET, SocketOption.SNDTIMEO, 10.seconds);
+		Request req;
+		if (!readRequest(client, req))
+			return;
+		auto g = guard(req, port);
+		writeResponse(client, g.status != 0 ? g : engine.handle(req));
+	}
+	catch (Exception)
+	{
+	}
 }
 
 unittest
@@ -522,6 +589,11 @@ unittest
 	assert(s["ids"].array.length == 1 && s["libraries"][0]["saved"].boolean);
 	assert(parseJSON(e.handle(mk("GET", "/v1/libraries", "saved=true")).body_)["libraries"].array.length == 1);
 	assert(e.handle(mk("GET", "/v1/engine")).status == 200);
+	auto bootRes = e.handle(mk("GET", "/v1/bootstrap"));
+	assert(bootRes.status == 200);
+	auto boot = parseJSON(bootRes.body_);
+	assert("engine" in boot && "ecosystems" in boot && "libraries" in boot && "savedIds" in boot);
+	assert(boot["libraries"].array.length >= 2);
 	assert(e.handle(mk("GET", "/nope")).status == 404);
 
 	// guard

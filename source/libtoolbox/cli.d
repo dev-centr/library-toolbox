@@ -1,4 +1,4 @@
-/// The `libtoolbox` command: a thin client of the engine. Help text lives in help.sdl only.
+/// The `library` command: a thin client of the engine. Help text lives in help.kdl only.
 module libtoolbox.cli;
 
 import std.array : join;
@@ -87,7 +87,7 @@ private Opts parseOpts(string[] args)
 			break;
 		default:
 			if (a.length > 1 && a[0] == '-')
-				throw new UsageException("unknown option " ~ a ~ ". Run `libtoolbox ?` for the options.");
+				throw new UsageException("unknown option " ~ a ~ ". Run `library ?` for the options.");
 			o.positional ~= a;
 		}
 	}
@@ -99,7 +99,7 @@ int run(string[] args)
 {
 	auto rest = args.length > 1 ? args[1 .. $] : [];
 	if (!rest.length)
-		throw new UsageException("a command is needed. Run `libtoolbox ?` to see them.");
+		throw new UsageException("a command is needed. Run `library ?` to see them.");
 	if (rest[0] == "--version" || rest[0] == "-version")
 	{
 		writeln(appName, " ", appVersion);
@@ -115,7 +115,7 @@ int run(string[] args)
 		return list(o);
 	case "show":
 		if (o.positional.length != 1)
-			throw new UsageException("show needs one library id, for example `libtoolbox show scrollama`");
+			throw new UsageException("show needs one library id, for example `library show scrollama`");
 		return show(o);
 	case "save":
 	case "unsave":
@@ -127,14 +127,14 @@ int run(string[] args)
 	case "demo":
 		return demoCmd(o);
 	default:
-		throw new UsageException("unknown command " ~ cmd ~ ". Run `libtoolbox ?` to see the commands.");
+		throw new UsageException("unknown command " ~ cmd ~ ". Run `library ?` to see the commands.");
 	}
 }
 
 private bool engineUp()
 {
 	try
-		return call(httpPort(), "GET", "/v1/engine").status == 200;
+		return call(httpPort(), "GET", "/v1/engine", "", "library-cli", 2).status == 200;
 	catch (Exception)
 		return false;
 }
@@ -183,13 +183,13 @@ private void ensureEngine()
 	if (engineUp())
 		return;
 	spawnDetachedEngine(thisExePath());
-	foreach (_; 0 .. 40)
+	foreach (_; 0 .. 120)
 	{
-		Thread.sleep(150.msecs);
+		Thread.sleep(50.msecs);
 		if (engineUp())
 			return;
 	}
-	throw new EngineUnavailable("the engine did not start. Run `libtoolbox engine run` in a terminal to see why.");
+	throw new EngineUnavailable("the engine did not start. Run `library engine run` in a terminal to see why.");
 }
 private JSONValue api(string method, string path, string body_ = "")
 {
@@ -223,7 +223,7 @@ private int engineCmd(Opts o)
 	case "status":
 		if (!engineUp())
 		{
-			writeln("The engine is not running. `libtoolbox engine run` starts it; any other command starts it for you.");
+			writeln("The engine is not running. `library engine run` starts it; any other command starts it for you.");
 			return 1;
 		}
 		auto j = parseJSON(call(httpPort(), "GET", "/v1/engine").body_);
@@ -272,7 +272,7 @@ private int list(Opts o)
 	}
 	foreach (l; libs)
 		writeln(l["id"].str.leftJustify(18), (l["saved"].boolean ? "* " : "  "), l["summary"].str);
-	writeln("\n", libs.length, " libraries. `libtoolbox show <id>` opens one. * marks a library in My toolbox.");
+	writeln("\n", libs.length, " libraries. `library show <id>` opens one. * marks a library in My toolbox.");
 	return 0;
 }
 
@@ -386,7 +386,7 @@ private int demoCmd(Opts o)
 		{
 			printPlan(j);
 			if (j["available"].boolean)
-				writeln("Run ", "`", "libtoolbox demo start ", o.positional[1], " --yes", "`", " to run these commands.");
+				writeln("Run ", "`", "library demo start ", o.positional[1], " --yes", "`", " to run these commands.");
 		}
 		return j["available"].boolean ? 0 : 1;
 	}
@@ -412,7 +412,7 @@ private int demoCmd(Opts o)
 	{
 		if (!o.yes)
 		{
-			writeln("Nothing was deleted. ", "`", "libtoolbox demo clean ", o.positional[1], " --yes", "`",
+			writeln("Nothing was deleted. ", "`", "library demo clean ", o.positional[1], " --yes", "`",
 					" stops the demo and deletes its sandbox folder.");
 			return 1;
 		}
@@ -456,8 +456,8 @@ private int demoCmd(Opts o)
 		if (j["status"].str == "running")
 		{
 			if (!o.json)
-				writeln("Stop it with ", "`", "libtoolbox demo stop ", o.positional[1], "`", "; remove its files with ",
-						"`", "libtoolbox demo clean ", o.positional[1], " --yes", "`", ".");
+				writeln("Stop it with ", "`", "library demo stop ", o.positional[1], "`", "; remove its files with ",
+						"`", "library demo clean ", o.positional[1], " --yes", "`", ".");
 			if (!o.json)
 				writeln("The demo is served on ", j["url"].str,
 					". Open it inside the Library Toolbox desktop app, on the library's details page.");

@@ -1,4 +1,4 @@
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import type { Component } from "solid-js";
 
 import {
@@ -49,7 +49,6 @@ export const DemoView: Component<{ lib: LibraryDetail }> = (props) => {
   const [showManifest, setShowManifest] = createSignal(false);
   const [frameKey, setFrameKey] = createSignal(0);
   let frame: HTMLIFrameElement | undefined;
-  let timer: ReturnType<typeof setInterval> | undefined;
   let loadedFor = "";
 
   const id = () => props.lib.id;
@@ -114,28 +113,27 @@ export const DemoView: Component<{ lib: LibraryDetail }> = (props) => {
     }
   };
 
-  let lastId = "";
-  onSettled(() => {
-    lastId = props.lib.id;
-    void refresh();
-    timer = setInterval(() => {
-      if (props.lib.id !== lastId) {
-        lastId = props.lib.id;
-        setPlan(null);
-        setAsking(false);
-        setAskingClean(false);
-        setError("");
-        setFiles([]);
-        setImage("");
-        loadedFor = "";
-        void refresh();
-        return;
-      }
-      const s = state();
-      if (s && busy(s.status)) void refresh();
-    }, 1000);
-    return () => timer && clearInterval(timer);
-  });
+  createEffect(
+    () => props.lib.id,
+    () => {
+      setPlan(null);
+      setState(null);
+      setAsking(false);
+      setAskingClean(false);
+      setError("");
+      setFiles([]);
+      setImage("");
+      setComponents([]);
+      setManifest("");
+      loadedFor = "";
+      void refresh();
+      const timer = setInterval(() => {
+        const s = state();
+        if (s && busy(s.status)) void refresh();
+      }, 1000);
+      return () => clearInterval(timer);
+    },
+  );
 
   const review = async () => {
     setError("");

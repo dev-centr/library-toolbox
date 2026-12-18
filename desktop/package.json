@@ -2,7 +2,7 @@
   "name": "library-toolbox-desktop",
   "private": true,
   "packageManager": "pnpm@11.22.0",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Library Toolbox desktop: a thin Tauri v2 + SolidJS client of the Library Toolbox engine.",
   "scripts": {
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dev-centr/configui-web": "github:dev-centr/configui-binders#2be7284245137d4a9c719438a5b51108e50aac6e&path:/web",
+    "@devcentr/configui-web": "github:dev-centr/configui-binders#262356c5d1caec5b89eda020bc72f90868f709c4&path:/web",
     "@devcentr/app-essentials": "github:dev-centr/app-essentials#b2efb6c4157d5a69f3e7a8de5c2042338f1320aa",
     "@kobalte/core": "^2.0.0",
     "@solidjs/web": "^2.0.5",

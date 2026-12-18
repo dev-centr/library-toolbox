@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { createTauriAppEssentialsClient } from "@devcentr/app-essentials/tauri";
-import { mountUpdatesDiagnosticsPanel } from "@dev-centr/configui-web/dom";
+import { mountUpdatesDiagnosticsPanel } from "@devcentr/configui-web/dom";
 
 export function UpdatesDiagnosticsBox() {
   const bridge = createTauriAppEssentialsClient(invoke);

@@ -391,7 +391,7 @@ final class DemoManager
 		try
 		{
 			auto f = File(logPath, "w");
-			auto pid = spawnProcess(platformCmd(argv), devNull(), f, f, null, Config.none, cwd);
+			auto pid = spawnProcess(platformCmd(argv), devNull(), f, f, null, Config.suppressConsole, cwd);
 			synchronized (m_)
 				stateOf(id).pid = pid;
 			auto t = wait(pid);
@@ -509,7 +509,7 @@ final class DemoManager
 				env["BROWSER"] = "none";
 				addLog(id, "$ " ~ argv.join(" ") ~ "    (in " ~ work ~ ")");
 				auto f = File(buildPath(box, "run.log"), "w");
-				auto pid = spawnProcess(platformCmd(argv), devNull(), f, f, env, Config.none, work);
+				auto pid = spawnProcess(platformCmd(argv), devNull(), f, f, env, Config.suppressConsole, work);
 				synchronized (m_)
 				{
 					auto s = stateOf(id);

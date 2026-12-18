@@ -1,4 +1,4 @@
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createEffect, createSignal, For, Show } from "solid-js";
 import type { Component } from "solid-js";
 
 import { api, type DemoPlan, type DemoState, type LibraryDetail } from "~/api";
@@ -17,7 +17,6 @@ export const DemoRunner: Component<{ lib: LibraryDetail }> = (props) => {
   const [asking, setAsking] = createSignal(false);
   const [askingClean, setAskingClean] = createSignal(false);
   const [error, setError] = createSignal("");
-  let timer: ReturnType<typeof setInterval> | undefined;
 
   const refresh = async () => {
     try {
@@ -27,25 +26,22 @@ export const DemoRunner: Component<{ lib: LibraryDetail }> = (props) => {
     }
   };
 
-  let lastId = "";
-  onSettled(() => {
-    lastId = props.lib.id;
-    void refresh();
-    timer = setInterval(() => {
-      if (props.lib.id !== lastId) {
-        lastId = props.lib.id;
-        setPlan(null);
-        setAsking(false);
-        setAskingClean(false);
-        setError("");
-        void refresh();
-        return;
-      }
-      const s = state();
-      if (s && busy(s.status)) void refresh();
-    }, 1000);
-    return () => timer && clearInterval(timer);
-  });
+  createEffect(
+    () => props.lib.id,
+    () => {
+      setPlan(null);
+      setState(null);
+      setAsking(false);
+      setAskingClean(false);
+      setError("");
+      void refresh();
+      const timer = setInterval(() => {
+        const s = state();
+        if (s && busy(s.status)) void refresh();
+      }, 1000);
+      return () => clearInterval(timer);
+    },
+  );
 
   const review = async () => {
     setError("");

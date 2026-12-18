@@ -1,0 +1,94 @@
+command "library" {
+    title "Library Toolbox"
+    summary "Browse and pick the libraries developers reach for in each ecosystem"
+    description "Library Toolbox keeps a catalog of libraries grouped by ecosystem and shelf (for example Web, Scrollytelling). Each library has a card and a details page with how to install it, where its repository and demos are, and which other libraries relate to it. The catalog comes from PackageHub, and a small set is built in so it works offline. A headless engine owns the catalog and your saved list (My toolbox); this command, the desktop app, and the loopback HTTP API are clients of it. The engine starts the first time any command needs it."
+    homepage "https://github.com/dev-centr/library-toolbox"
+    docs "https://github.com/dev-centr/library-toolbox"
+    issues "https://github.com/dev-centr/library-toolbox/issues"
+    topic "start" {
+        summary "The commands to try first"
+        inline #true
+        content """
+            library <command> [options]
+
+            A library id is the short name in the first column of `list`.
+            """
+        example "See what is in the catalog" "library list"
+        example "Narrow it to one shelf, or search by word" "library list --collection scrollytelling -q react"
+        example "Open one library: install commands, links, and related libraries" "library show scrollama"
+        example "Keep a library in My toolbox" "library save pretext"
+    }
+    topic "commands" {
+        summary "Subcommands"
+        inline #true
+        topic "list" {
+            summary "List libraries, with the ones in My toolbox marked *"
+            content """
+                library list [--ecosystem E] [--collection C] [-q TEXT] [--saved] [-json]
+
+                `-q` matches the name, summary, id, and tags. `--saved` shows only My toolbox.
+                """
+        }
+        topic "show" {
+            summary "Show one library: summary, links, install commands, and related libraries"
+            content """
+                library show <id> [-json]
+
+                Install commands are listed per tool (npm, pnpm, yarn, bun for an npm package). The command prints them; it does not run them.
+                """
+        }
+        topic "save" {
+            summary "Add a library to My toolbox, or remove it with unsave"
+            content """
+                library save <id>
+                library unsave <id>
+                """
+        }
+        topic "sync" {
+            summary "Reload the catalog from its providers"
+            content """
+                library sync
+
+                Reads the built-in catalog and any *.kdl files in <state dir>/catalogs/ again. Warnings about files that did not parse go to stderr.
+                """
+        }
+        topic "demo" {
+            summary "Show, run, stop, or remove a component library's demo on this machine"
+            content """
+                library demo plan <id>
+
+                library demo start <id> [--yes]
+
+                library demo status <id>
+
+                library demo stop <id>
+
+                library demo clean <id> --yes
+
+                library demo list
+
+
+
+                `plan` prints the exact commands and the sandbox folder and runs nothing. `start` prints the same commands and runs them only with `--yes`. The demo is fetched into <state dir>/demos/<id>/ and served on 127.0.0.1; when it runs, the browser opens it. `clean` needs `--yes` because it deletes the sandbox folder.
+                """
+        }
+        topic "engine" {
+            summary "Run, check, or stop the engine"
+            content """
+                library engine run
+                library engine status [-json]
+                library engine stop
+
+                `engine run` keeps the engine in this terminal. Any other command starts it in the background when it is not running. Closing the desktop app or a terminal stops nothing.
+                """
+        }
+    }
+    topic "environment" {
+        summary "Environment variables"
+        content """
+            LIBTOOLBOX_STATE_DIR  where saved.json, engine.json, and user catalogs live
+            LIBTOOLBOX_HTTP_PORT  engine port on 127.0.0.1 (default 17380)
+            LIBTOOLBOX_ALLOWED_ORIGINS  extra browser origins allowed to call the API (comma-separated)
+            """
+    }
+}

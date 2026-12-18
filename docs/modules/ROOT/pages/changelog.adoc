@@ -1,6 +1,25 @@
 = Changelog
 :toclevels: 3
 
+== 2026-12-18
+
+Release 0.2.1: renamed the CLI to `library`, added the stack-of-books icon, eliminated connection timeouts and Back navigation stalls, and sped up desktop startup.
+
+=== Renamed CLI command to `library`
+
+* Renamed the engine/CLI executable and PATH shim from `libtoolbox` to `library` while keeping the application name **Library Toolbox**, `DevCentr.LibraryToolbox` WinGet ID, `LIBTOOLBOX_*` environment variables, and `libtoolbox://` links.
+* Updated the Rust engine finder to prefer `library(.exe)` with fallback to `libtoolbox(.exe)`, and updated `help.sdl`, smoke tests, installer config, and documentation.
+
+=== Stack-of-books app icon
+
+* Designed matching stack-of-books vector icons (`assets/icons/library-toolbox-mark.svg`, `library-toolbox-glyph.svg`, `library-toolbox-glyph-mono.svg`), generated full Tauri bundle icons (`.ico`, `.icns`, PNG sizes), and wired the mark into the desktop header and favicon.
+
+=== Engine connection reliability, startup speed, and navigation fixes
+
+* Added `GET /v1/bootstrap` to deliver engine info, ecosystems, library cards, and saved IDs in one round-trip, and prewarmed the engine in the background during Tauri setup with faster (`50ms`) readiness polling and automatic replacement of stale older-version engine processes.
+* Removed lock contention around `POST /v1/sync`, demo runners, and demo views in the D engine; replaced unbounded raw socket threads with an 8-worker `TaskPool`; enabled `TCP_NODELAY`, socket timeouts, and single-buffer response writes; disabled stale keep-alive socket pooling (`max_idle_connections(0)`) in `ureq` with one automatic heal-and-retry on transport errors.
+* Backed ecosystems, catalog shelves, and library details with a persistent `localStorage` cache (`lt.catalogCache.v1`) and multi-step navigation `history` stack so clicking **Back** is instantaneous, `DemoRunner`/`DemoView` switch cleanly via Solid 2 `createEffect`, and local/cached libraries stay browsable with a non-blocking **Reconnect** banner even if the engine disconnects.
+
 == 2026-12-15
 
 Release 0.2.0: demos open inside Library Toolbox, Library Toolbox opens libraries from PackageHub links, and the engine answers parallel requests reliably.

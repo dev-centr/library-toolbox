@@ -227,6 +227,13 @@ export interface AppInfo {
   buildId: string;
 }
 
+export interface BootstrapPayload {
+  engine: EngineInfo;
+  ecosystems: EcosystemInfo[];
+  libraries: LibraryCard[];
+  savedIds: string[];
+}
+
 function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<T> {
   return invoke<T>("api", { method, path, body: body ?? null });
 }
@@ -236,6 +243,7 @@ const q = encodeURIComponent;
 export const api = {
   ensureEngine: () => invoke<EngineStatus>("engine_ensure"),
   engine: () => call<EngineInfo>("GET", "/v1/engine"),
+  bootstrap: () => call<BootstrapPayload>("GET", "/v1/bootstrap"),
   ecosystems: () => call<{ ecosystems: EcosystemInfo[] }>("GET", "/v1/ecosystems"),
   libraries: (p: { ecosystem?: string; collection?: string; q?: string; saved?: boolean }) =>
     call<{ libraries: LibraryCard[] }>(

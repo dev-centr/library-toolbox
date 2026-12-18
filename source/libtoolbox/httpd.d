@@ -146,20 +146,20 @@ private string reason(int status)
 	}
 }
 
-/// Write a complete response and close-delimit it.
+/// Write a complete response and close-delimit it in one buffer send.
 void writeResponse(Socket s, Response r)
 {
-	auto head = "HTTP/1.1 " ~ r.status.to!string ~ " " ~ reason(r.status) ~ "\r\n"
+	auto payload = "HTTP/1.1 " ~ r.status.to!string ~ " " ~ reason(r.status) ~ "\r\n"
 		~ "Content-Type: " ~ r.contentType ~ "\r\n"
 		~ "Content-Length: " ~ r.body_.length.to!string ~ "\r\n"
 		~ "Cache-Control: no-store\r\n"
-		~ "Connection: close\r\n\r\n";
-	sendAll(s, head);
-	sendAll(s, r.body_);
+		~ "Connection: close\r\n\r\n" ~ r.body_;
+	sendAll(s, payload);
 }
 
 /// One blocking request to `127.0.0.1:port`. Returns the status and body.
-Response call(ushort port, string method, string path, string body_ = "", string clientName = "libtoolbox-cli")
+Response call(ushort port, string method, string path, string body_ = "", string clientName = "library-cli",
+		int timeoutSecs = 180)
 {
 	import libtoolbox.paths : clientHeader;
 	import std.socket : InternetAddress, TcpSocket, SocketOption, SocketOptionLevel;
@@ -168,7 +168,9 @@ Response call(ushort port, string method, string path, string body_ = "", string
 	auto s = new TcpSocket();
 	scope (exit)
 		s.close();
-	s.setOption(SocketOptionLevel.SOCKET, SocketOption.RCVTIMEO, 180.seconds);
+	s.setOption(SocketOptionLevel.TCP, SocketOption.TCP_NODELAY, true);
+	s.setOption(SocketOptionLevel.SOCKET, SocketOption.RCVTIMEO, timeoutSecs.seconds);
+	s.setOption(SocketOptionLevel.SOCKET, SocketOption.SNDTIMEO, timeoutSecs.seconds);
 	s.connect(new InternetAddress("127.0.0.1", port));
 	auto req = method ~ " " ~ path ~ " HTTP/1.1\r\nHost: 127.0.0.1:" ~ port.to!string ~ "\r\n"
 		~ clientHeader ~ ": " ~ clientName ~ "\r\n"

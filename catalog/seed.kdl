@@ -1,0 +1,101 @@
+ecosystem web name="Web (JS/TS)" {
+    summary "Libraries for browser and Node work in JavaScript and TypeScript."
+}
+ecosystem d name="D (DUB)" {
+    summary "Libraries for the D programming language, published on DUB."
+}
+collection text-layout ecosystem=web name="Text layout" {
+    summary "Measure and lay out text without waiting on the browser's layout pass."
+}
+collection scrollytelling ecosystem=web name=Scrollytelling {
+    summary "Trigger story steps and graphics as a reader scrolls."
+}
+collection d-gui ecosystem=d name="GUI toolkits" {
+    summary "Build graphical interfaces in D."
+}
+collection web-components ecosystem=web name="Component libraries" {
+    summary "GUI component libraries whose components can be shown in the in-app demo view."
+}
+library pretext collections=text-layout ecosystem=web name=Pretext {
+    summary "Fast, accurate and comprehensive text measurement and layout."
+    repo "https://github.com/chenglou/pretext"
+    homepage "https://github.com/chenglou/pretext#readme"
+    license MIT
+    tag text-layout text-measurement line-breaking typography canvas svg unicode
+    registry npm name="@chenglou/pretext"
+    demo "Pretext demos" "https://chenglou.me/pretext/"
+}
+library scrollama collections=scrollytelling ecosystem=web name=Scrollama {
+    summary "Lightweight scrollytelling library using IntersectionObserver."
+    repo "https://github.com/russellgoldenberg/scrollama"
+    homepage "https://github.com/russellgoldenberg/scrollama#readme"
+    license MIT
+    tag scrollytelling scroll-driven intersection-observer step
+    registry npm name=scrollama
+    example Basic "https://russellsamora.github.io/scrollama/basic"
+    example Progress "https://russellsamora.github.io/scrollama/progress"
+    example "Sticky side" "https://russellsamora.github.io/scrollama/sticky-side"
+    example "Sticky overlay" "https://russellsamora.github.io/scrollama/sticky-overlay"
+    example "Custom offset" "https://russellsamora.github.io/scrollama/custom-offset"
+    example "Mobile pattern" "https://russellsamora.github.io/scrollama/mobile-pattern"
+    demo-run fetch=git kind=component open="/basic/" ref=afab8ab2509a7e0112bee4bd7c131eafc50ffc3a repo="https://github.com/russellgoldenberg/scrollama.git" serve=docs
+    related react-scrollama note="React component API in the same spirit. It does not depend on Scrollama." relation=alternative
+}
+library react-scrollama collections=scrollytelling ecosystem=web name=react-scrollama {
+    summary "A lightweight scrollytelling interface for React using the IntersectionObserver."
+    repo "https://github.com/squirrelsquirrel88/react-scrollama"
+    homepage "https://github.com/squirrelsquirrel88/react-scrollama#readme"
+    license MIT
+    tag scrollytelling react scroll-driven intersection-observer
+    registry npm name=react-scrollama
+    screenshot "Progress demo" "https://raw.githubusercontent.com/squirrelsquirrel88/react-scrollama/411254839b85cf72c084677c331831e231960d1c/example/public/demo-progress.gif"
+    screenshot "Sticky demo" "https://raw.githubusercontent.com/squirrelsquirrel88/react-scrollama/411254839b85cf72c084677c331831e231960d1c/example/public/demo-sticky.gif"
+    demo "Live demo" "https://squirrelsquirrel78.github.io/react-scrollama"
+    demo-run dir=example fetch=git kind=component ref="411254839b85cf72c084677c331831e231960d1c" repo="https://github.com/squirrelsquirrel88/react-scrollama.git" {
+        install "npm install"
+        run "npm start"
+    }
+    related scrollama note="The framework-neutral library this one is named after. It does not depend on it." relation=alternative
+}
+library fluid collections=d-gui ecosystem=d name=Fluid {
+    summary "Declarative UI library for D, with a live-reload tour of its nodes."
+    repo "https://github.com/Samerion/Fluid"
+    homepage "https://libfluid.org"
+    license BSL-1.0
+    tag gui declarative ui d
+    registry dub name=fluid
+    screenshot "Fluid showcase" "https://raw.githubusercontent.com/Samerion/Fluid/6ec33e272fa9800f522651d0a13e2dd79180a97a/resources/hello-fluid.png"
+}
+library dlangui collections=d-gui ecosystem=d name=DlangUI {
+    summary "Cross-platform GUI library for D, with widget examples."
+    repo "https://github.com/buggins/dlangui"
+    homepage "https://buggins.github.io/dlangui/"
+    license BSL-1.0
+    tag gui widgets cross-platform d
+    registry dub name=dlangui
+    screenshot "Widget example on Windows" "https://buggins.github.io/dlangui/screenshots/screenshot-example1-windows.png"
+}
+library lcars-47 collections=web-components ecosystem=web name="LCARS 47" {
+    summary "Accessible LCARS web component library and design token system, with era themes."
+    repo "https://github.com/no42-org/lcars-47"
+    homepage "https://lcars-47.no42.org"
+    license LGPL-3.0-or-later
+    tag web-components lit design-tokens theme lcars
+    registry npm name="@no42-org/lcars-47"
+    demo-view ecosystem=web-components ref="43fa52ca0832bd015badf9193b25412e0aa5c12f" repo="https://github.com/no42-org/lcars-47.git" {
+        install "npm ci --ignore-scripts"
+        build "npm run build"
+        build "npm run build -- --mode iife"
+        script "dist/lcars.iife.js"
+        style "dist/lcars.css"
+    }
+}
+library dui collections=d-gui ecosystem=d name=DUI {
+    summary "App-kit on top of Dew: desktop components, state helpers, and light and dark theme tokens for D."
+    repo "https://github.com/dlang-supplemental/dui"
+    homepage "https://github.com/dlang-supplemental/dui#readme"
+    license BSL-1.0
+    tag gui components dew theme d
+    registry dub name=dui
+    demo-view ecosystem=dui ref="777c98aa19dda213b0b528d3d377277ee61253df" repo="https://github.com/dlang-supplemental/dui.git"
+}

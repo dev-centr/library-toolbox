@@ -1,7 +1,7 @@
 //! Library Toolbox desktop: a thin client of the engine (long-session-engines).
 //!
 //! The app never owns the catalog or the saved list. It makes sure the engine runs (starting the
-//! `libtoolbox engine run` that ships next to it, detached, when nothing answers) and relays the
+//! `library engine run` that ships next to it, detached, when nothing answers) and relays the
 //! engine's loopback HTTP API to the webview with the `X-LibToolbox-Client` header.
 //! Closing the window stops nothing.
 
@@ -29,28 +29,53 @@ pub(crate) fn base() -> String {
     format!("http://127.0.0.1:{}", port())
 }
 
-pub(crate) fn agent(read_timeout: Duration) -> ureq::Agent {
+pub(crate) fn agent_with_timeouts(connect_timeout: Duration, read_timeout: Duration) -> ureq::Agent {
     ureq::AgentBuilder::new()
-        .timeout_connect(Duration::from_millis(1500))
+        .max_idle_connections(0)
+        .max_idle_connections_per_host(0)
+        .timeout_connect(connect_timeout)
         .timeout_read(read_timeout)
+        .timeout_write(Duration::from_secs(5))
         .build()
+}
+
+pub(crate) fn agent(read_timeout: Duration) -> ureq::Agent {
+    agent_with_timeouts(Duration::from_millis(800), read_timeout)
+}
+
+fn send_once(method: &str, path: &str, body: &Option<Value>, timeout: Duration) -> Result<ureq::Response, ureq::Error> {
+    let url = format!("{}{}", base(), path);
+    let req = agent(timeout)
+        .request(method, &url)
+        .set("X-LibToolbox-Client", CLIENT)
+        .set("Connection", "close");
+    match method {
+        "POST" => req
+            .set("Content-Type", "application/json")
+            .send_string(&body.clone().unwrap_or_else(|| json!({})).to_string()),
+        "GET" => req.call(),
+        _ => unreachable!(),
+    }
 }
 
 fn api_blocking(method: &str, path: &str, body: Option<Value>) -> Result<Value, String> {
     if !path.starts_with("/v1/") {
         return Err("API paths start with /v1/".into());
     }
-    let url = format!("{}{}", base(), path);
-    let req = agent(Duration::from_secs(60))
-        .request(method, &url)
-        .set("X-LibToolbox-Client", CLIENT);
-    let res = match method {
-        "POST" => req
-            .set("Content-Type", "application/json")
-            .send_string(&body.unwrap_or_else(|| json!({})).to_string()),
-        "GET" => req.call(),
-        _ => return Err(format!("unsupported method {method}")),
+    if method != "GET" && method != "POST" {
+        return Err(format!("unsupported method {method}"));
+    }
+    let timeout = if path.starts_with("/v1/sync") || path.contains("/demo-views/") {
+        Duration::from_secs(60)
+    } else {
+        Duration::from_secs(15)
     };
+    let mut res = send_once(method, path, &body, timeout);
+    if let Err(ureq::Error::Transport(_)) = res {
+        if method == "GET" && engine::heal_from_last_exe() {
+            res = send_once(method, path, &body, timeout);
+        }
+    }
     match res {
         Ok(r) => r.into_json::<Value>().map_err(|e| format!("bad engine response: {e}")),
         Err(ureq::Error::Status(code, r)) => {
@@ -170,6 +195,7 @@ pub fn run() {
                     relaunch_after_install: true,
                 },
             );
+            engine::prewarm(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

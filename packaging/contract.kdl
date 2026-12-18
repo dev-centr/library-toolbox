@@ -4,7 +4,7 @@
 // saved.json lives in the state folder (LIBTOOLBOX_STATE_DIR), outside the install, so nothing is carried.
 contract {
     id "org.devcentr.LibraryToolbox"
-    version "0.2.0"
+    version "0.2.1"
     compat 1
     on-patch "inplace"
     on-minor "folder"

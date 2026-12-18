@@ -2032,7 +2032,7 @@ final class DemoViewManager
 				nul = File("NUL", "r");
 			else
 				nul = File("/dev/null", "r");
-			auto pid = spawnProcess(platformCmd(argv), nul, f, f, null, Config.none, cwd);
+			auto pid = spawnProcess(platformCmd(argv), nul, f, f, null, Config.suppressConsole, cwd);
 			synchronized (m_)
 				stateOf(id).pid = pid;
 			auto t = wait(pid);
@@ -2424,7 +2424,7 @@ final class DemoViewManager
 				nul = File("NUL", "r");
 			else
 				nul = File("/dev/null", "r");
-			auto pid = spawnProcess([exe, mode, themePath, outPng, "900"], nul, f, f, null, Config.none, host);
+			auto pid = spawnProcess([exe, mode, themePath, outPng, "900"], nul, f, f, null, Config.suppressConsole, host);
 			auto t = wait(pid);
 			f.close();
 			if (t != 0)

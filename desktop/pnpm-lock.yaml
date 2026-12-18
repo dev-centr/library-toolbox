@@ -8,12 +8,12 @@ importers:
 
   .:
     dependencies:
-      '@dev-centr/configui-web':
-        specifier: github:dev-centr/configui-binders#2be7284245137d4a9c719438a5b51108e50aac6e&path:/web
-        version: https://codeload.github.com/dev-centr/configui-binders/tar.gz/2be7284245137d4a9c719438a5b51108e50aac6e#path:/web(solid-js@2.0.5)
       '@devcentr/app-essentials':
         specifier: github:dev-centr/app-essentials#b2efb6c4157d5a69f3e7a8de5c2042338f1320aa
         version: https://codeload.github.com/dev-centr/app-essentials/tar.gz/b2efb6c4157d5a69f3e7a8de5c2042338f1320aa
+      '@devcentr/configui-web':
+        specifier: github:dev-centr/configui-binders#262356c5d1caec5b89eda020bc72f90868f709c4&path:/web
+        version: https://codeload.github.com/dev-centr/configui-binders/tar.gz/262356c5d1caec5b89eda020bc72f90868f709c4#path:/web(solid-js@2.0.5)
       '@kobalte/core':
         specifier: ^2.0.0
         version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
@@ -71,16 +71,16 @@ packages:
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
     engines: {node: '>=6.0.0'}
 
-  '@dev-centr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/2be7284245137d4a9c719438a5b51108e50aac6e#path:/web':
-    resolution: {gitHosted: true, path: /web, tarball: https://codeload.github.com/dev-centr/configui-binders/tar.gz/2be7284245137d4a9c719438a5b51108e50aac6e}
-    version: 0.2.0
-    peerDependencies:
-      solid-js: '>=1.9.0 <3.0.0'
-
   '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/b2efb6c4157d5a69f3e7a8de5c2042338f1320aa':
     resolution: {gitHosted: true, tarball: https://codeload.github.com/dev-centr/app-essentials/tar.gz/b2efb6c4157d5a69f3e7a8de5c2042338f1320aa}
     version: 0.1.0
     engines: {node: '>=20'}
+
+  '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/262356c5d1caec5b89eda020bc72f90868f709c4#path:/web':
+    resolution: {gitHosted: true, path: /web, tarball: https://codeload.github.com/dev-centr/configui-binders/tar.gz/262356c5d1caec5b89eda020bc72f90868f709c4}
+    version: 0.2.0
+    peerDependencies:
+      solid-js: '>=1.9.0 <3.0.0'
 
   '@emnapi/core@1.11.3':
     resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
@@ -975,11 +975,11 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@dev-centr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/2be7284245137d4a9c719438a5b51108e50aac6e#path:/web(solid-js@2.0.5)':
+  '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/b2efb6c4157d5a69f3e7a8de5c2042338f1320aa': {}
+
+  '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/262356c5d1caec5b89eda020bc72f90868f709c4#path:/web(solid-js@2.0.5)':
     dependencies:
       solid-js: 2.0.5
-
-  '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/b2efb6c4157d5a69f3e7a8de5c2042338f1320aa': {}
 
   '@emnapi/core@1.11.3':
     dependencies:

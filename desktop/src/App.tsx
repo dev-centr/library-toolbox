@@ -1,7 +1,6 @@
-import { createMemo, createSignal, Errored, For, Loading, Match, onSettled, Show, Switch } from "solid-js";
+import { Errored, For, Match, onSettled, Show, Switch } from "solid-js";
 import type { Component } from "solid-js";
 
-import { api, type EngineStatus } from "./api";
 import { CatalogLibraryView, LinkError } from "./components/CatalogLibrary";
 import { LibraryDetails } from "./components/LibraryDetails";
 import { MoonIcon, SunIcon } from "./components/Icons";
@@ -12,7 +11,21 @@ import { TextField, TextFieldInput, TextFieldLabel } from "./components/ui/text-
 import { startDeepLinks } from "./lib/deeplink";
 import { theme, toggleTheme } from "./lib/theme";
 import { cn } from "./lib/utils";
-import { collection, ecosystem, go, query, setCollection, setEcosystem, setQuery, view } from "./store";
+import {
+  bootstrapping,
+  catalogSource,
+  collection,
+  ecosystem,
+  ecosystems,
+  engineError,
+  go,
+  query,
+  refreshBootstrap,
+  setCollection,
+  setEcosystem,
+  setQuery,
+  view,
+} from "./store";
 
 const NavButton: Component<{ active: boolean; onClick: () => void; children: string; count?: number }> = (props) => (
   <button
@@ -32,14 +45,17 @@ const NavButton: Component<{ active: boolean; onClick: () => void; children: str
 );
 
 const Sidebar: Component = () => {
-  const eco = createMemo(() => api.ecosystems());
-  const activeEco = () => ecosystem() || eco().ecosystems[0]?.id || "";
+  const ecoList = () => ecosystems();
+  const activeEco = () => ecosystem() || ecoList()[0]?.id || "";
   return (
     <nav aria-label="Catalog" class="flex w-60 shrink-0 flex-col gap-4 overflow-y-auto border-r p-3">
-      <Loading fallback={<p class="p-2 text-muted-foreground">Loading...</p>}>
+      <Show
+        when={ecoList().length > 0}
+        fallback={<p class="p-2 text-muted-foreground">{bootstrapping() ? "Loading..." : "No ecosystems loaded."}</p>}
+      >
         <div class="flex flex-col gap-1">
           <p class="px-3 pb-1 text-xs font-medium text-muted-foreground">Ecosystems</p>
-          <For each={eco().ecosystems}>
+          <For each={ecoList()}>
             {(e) => (
               <div class="flex flex-col gap-0.5">
                 <NavButton
@@ -76,7 +92,7 @@ const Sidebar: Component = () => {
             )}
           </For>
         </div>
-      </Loading>
+      </Show>
       <div class="flex flex-col gap-1">
         <p class="px-3 pb-1 text-xs font-medium text-muted-foreground">Yours</p>
         <NavButton active={view().kind === "saved"} onClick={() => go({ kind: "saved" })}>
@@ -91,14 +107,15 @@ const Header: Component = () => (
   <header class="flex items-center gap-4 border-b px-4 py-2">
     <button
       type="button"
-      class="rounded-sm text-lg font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      class="flex items-center gap-2 rounded-sm text-lg font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       onClick={() => {
         setCollection("");
         setQuery("");
         go({ kind: "shelf" });
       }}
     >
-      Library Toolbox
+      <img src="/icon.svg" alt="" class="size-6 shrink-0" aria-hidden="true" />
+      <span>Library Toolbox</span>
     </button>
     <TextField class="max-w-md flex-1" value={query()} onChange={(v: string) => { setQuery(v); if (view().kind !== "saved") go({ kind: "shelf" }); }}>
       <TextFieldLabel class="sr-only">Search libraries</TextFieldLabel>
@@ -120,14 +137,14 @@ const Header: Component = () => (
 );
 
 const ShelfTitle: Component = () => {
-  const eco = createMemo(() => api.ecosystems());
   const current = () => {
-    const e = eco().ecosystems.find((x) => x.id === (ecosystem() || eco().ecosystems[0]?.id));
+    const list = ecosystems();
+    const e = list.find((x) => x.id === (ecosystem() || list[0]?.id));
     const c = e?.collections.find((x) => x.id === collection());
     return { e, c };
   };
   return (
-    <Loading fallback={null}>
+    <Show when={current().e}>
       <div class="mb-4">
         <h1 class="text-2xl font-semibold tracking-tight">{current().c?.name ?? current().e?.name}</h1>
         <p class="mt-1 text-base text-muted-foreground">
@@ -140,7 +157,7 @@ const ShelfTitle: Component = () => {
           </p>
         </Show>
       </div>
-    </Loading>
+    </Show>
   );
 };
 
@@ -158,10 +175,24 @@ const Footer: Component = () => (
   </footer>
 );
 
+const EngineBanner: Component = () => (
+  <Show when={engineError()}>
+    <div class="mb-4 flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm">
+      <span class="min-w-0 flex-1 text-muted-foreground">
+        Engine connection unavailable ({engineError()}). Showing cached local catalog.
+      </span>
+      <Button size="sm" variant="outline" onClick={() => void refreshBootstrap({ ensure: true })}>
+        Reconnect
+      </Button>
+    </div>
+  </Show>
+);
+
 const Main: Component = () => (
   <div class="flex min-h-0 flex-1">
     <Sidebar />
     <main class="min-w-0 flex-1 overflow-y-auto p-6">
+      <EngineBanner />
       <Switch>
         <Match when={view().kind === "shelf"}>
           <ShelfTitle />
@@ -199,35 +230,62 @@ const Main: Component = () => (
 );
 
 const App: Component = () => {
-  const [engine, setEngine] = createSignal<EngineStatus | null>(null);
   onSettled(() => {
     startDeepLinks().catch((e) => console.error("deep links unavailable", e));
-    api.ensureEngine().then(setEngine, (e) =>
-      setEngine({ running: false, started: false, path: null, info: null, error: String(e) }),
-    );
+    void refreshBootstrap({ ensure: true });
   });
   return (
     <div class="flex h-full flex-col">
       <Header />
       <Show
-        when={engine()?.running}
+        when={catalogSource() !== "empty" || !engineError()}
         fallback={
           <div class="flex flex-1 items-center justify-center p-6">
-            <Show when={engine()?.error} fallback={<p class="text-muted-foreground">Starting the engine...</p>}>
+            <Show when={engineError()} fallback={<p class="text-muted-foreground">Starting the engine...</p>}>
               <div class="max-w-md text-center">
                 <p class="text-base font-medium">The engine did not start.</p>
-                <p class="mt-2 text-muted-foreground">{engine()?.error}</p>
+                <p class="mt-2 text-muted-foreground">{engineError()}</p>
                 <p class="mt-2 text-muted-foreground">
-                  Run <code class="font-mono">libtoolbox engine run</code> in a terminal to see why, then reopen this window.
+                  Run <code class="font-mono">library engine run</code> in a terminal to see why, then retry.
                 </p>
+                <Button class="mt-4" variant="outline" onClick={() => void refreshBootstrap({ ensure: true })}>
+                  Reconnect
+                </Button>
               </div>
             </Show>
           </div>
         }
       >
-        <Errored fallback={(err) => <p class="p-6 text-destructive">Something went wrong: {String(err())}</p>}>
-          <Main />
-        </Errored>
+        <Show
+          when={catalogSource() !== "empty"}
+          fallback={
+            <div class="flex flex-1 items-center justify-center p-6">
+              <p class="text-muted-foreground">Starting the engine...</p>
+            </div>
+          }
+        >
+          <Errored
+            fallback={(err, reset) => (
+              <div class="flex flex-col gap-3 p-6">
+                <p class="text-destructive">Something went wrong: {String(err())}</p>
+                <div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      reset();
+                      void refreshBootstrap({ ensure: true });
+                    }}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              </div>
+            )}
+          >
+            <Main />
+          </Errored>
+        </Show>
       </Show>
       <Footer />
     </div>
