@@ -18,6 +18,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 $payload = Join-Path $repo "dist\payload"
+if (Test-Path $payload) { Remove-Item -Recurse -Force $payload }
 New-Item -ItemType Directory -Force -Path (Join-Path $payload "engine") | Out-Null
 
 Push-Location $repo

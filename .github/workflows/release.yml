@@ -19,7 +19,7 @@ permissions:
 env:
   # Ibex is built from source at this dev-centr/ibex-install-builder commit (main), which has the
   # app-kind and start-menu-shortcut keys, so a Library Toolbox release does not wait on an Ibex release.
-  IBEX_REF: 75d305b6008f41ffb8d9755cf693d3b609999f72
+  IBEX_REF: 530d88a748402ddad309b4b646cfd9db01a0e9a0
   WINGET_ID: DevCentr.LibraryToolbox
   INSTALLER_NAME: LibraryToolbox-windows-x64-setup.exe
 

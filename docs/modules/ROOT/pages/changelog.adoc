@@ -13,6 +13,7 @@ Release 0.2.1: renamed the CLI to `library`, added the stack-of-books icon, elim
 === Stack-of-books app icon
 
 * Designed matching stack-of-books vector icons (`assets/icons/library-toolbox-mark.svg`, `library-toolbox-glyph.svg`, `library-toolbox-glyph-mono.svg`), generated full Tauri bundle icons (`.ico`, `.icns`, PNG sizes), and wired the mark into the desktop header and favicon.
+* Updated the Ibex NSIS installer pin so shortcut installs/upgrades delete and recreate the Start Menu `.lnk`, send `SHChangeNotify`, and flush Windows 10/11 Start Menu and Search `TileCache` entries; updated `build.rs` to watch `icons/icon.ico` and `scripts/build-payload.ps1` to clean `dist/payload` before staging.
 
 === Engine connection reliability, startup speed, and navigation fixes
 
