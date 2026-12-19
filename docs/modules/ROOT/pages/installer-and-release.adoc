@@ -1,7 +1,7 @@
 = Installer and release
 :description: How the Library Toolbox Windows installer is built with Ibex and how a release and update feed are produced.
 
-Version 0.2.0 was released on 2026-12-15, after 0.1.0 the same day: the Windows x64 installer is on https://github.com/dev-centr/library-toolbox/releases[GitHub Releases]. Version 0.1.0 was submitted to winget as `DevCentr.LibraryToolbox`. The installer was first built locally with Ibex and tested (install, launch, uninstall) on 2026-12-11.
+Version 0.2.2 was released on 2026-12-19. Versions 0.2.0 and 0.1.0 were released on 2026-12-15, and the 0.2.1 release build failed, so 0.2.1 was never published. For each release, the Windows x64 installer is on https://github.com/dev-centr/library-toolbox/releases[GitHub Releases]. Version 0.1.0 was submitted to winget as `DevCentr.LibraryToolbox`. The installer was first built locally with Ibex and tested (install, launch, uninstall) on 2026-12-11.
 
 == Payload
 

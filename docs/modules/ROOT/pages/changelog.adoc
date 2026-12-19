@@ -1,6 +1,17 @@
 = Changelog
 :toclevels: 3
 
+== 2026-12-19
+
+Release 0.2.2: the changes from 0.2.1 plus the fixes that let the release build succeed. The 0.2.1 release build failed, so 0.2.1 was never published; 0.1.0 was the latest published release until now.
+
+=== Release build fixed after the failed 0.2.1 release
+
+* The v0.2.1 Release workflow failed at "Test the engine": DUB could not resolve `prohelp ~>0.7.0`, because prohelp 0.7.0 is no longer on the DUB registry, and `dub.selections.json` still pinned the unit-threaded subpackages and tgc to local paths outside the repository.
+* After the v0.2.1 tag, main moved the dependency to `prohelp ~>0.8.0` and replaced the local path pins with registry versions, so a clean checkout resolves every dependency from DUB.
+* On POSIX, a socket read or write interrupted by a signal (for example the garbage collector stopping threads) is retried instead of being treated as a closed connection. This fixed the Linux engine test that failed CI after the dependency fix.
+* Running `library` with no arguments now goes through prohelp's normal help handling instead of always showing `-help`.
+
 == 2026-12-18
 
 Release 0.2.1: renamed the CLI to `library`, added the stack-of-books icon, eliminated connection timeouts and Back navigation stalls, and sped up desktop startup.
