@@ -805,7 +805,7 @@ ComponentDef[] extractDuiComponents(string root)
 		{
 			foreach (pkg; [
 				"source/dui/controls/", "source/dui/display/", "source/dui/layout/",
-				"source/dui/navigation/", "source/dui/overlays/"
+				"source/dui/navigation/", "source/dui/overlays/", "source/dui/window/"
 			])
 			{
 				if (norm.canFind(pkg))

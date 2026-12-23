@@ -208,7 +208,7 @@ Recommendation: do not require demos. Many small libraries are maintained by one
 == First slice
 
 * `lcars-47` (Lit web components): 10 components derived from source, 7 themes detected from `src/tokens/themes.css`.
-* `dui` (Dew/DUI): components derived from `source/dui/{controls,display,layout,navigation,overlays}/*.d` (falling back to legacy `source/dui/components.d` on pre-`v0.2.0` refs), light and dark themes detected from `theme.d`. DUI ships no component gallery, so this is a real library with no shipped demo.
+* `dui` (Dew/DUI): components derived from `source/dui/{controls,display,layout,navigation,overlays,window}/*.d` (falling back to legacy `source/dui/components.d` on pre-`v0.2.0` refs), light and dark themes detected from `theme.d`. DUI ships no component gallery, so this is a real library with no shipped demo.
 
 == Catalog entry
 
