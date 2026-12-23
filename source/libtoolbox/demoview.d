@@ -798,8 +798,24 @@ ComponentDef[] extractDuiComponents(string root)
 	foreach (fi, code; codes)
 	{
 		auto lines = code.splitLines();
-		auto rel = relTo(root, kept[fi]);
-		if (!rel.endsWith("components.d"))
+		auto norm = relTo(root, kept[fi]).replace("\\", "/");
+		bool isLegacy = norm.endsWith("components.d");
+		bool isV020 = false;
+		if (norm.endsWith(".d") && !norm.endsWith("/package.d"))
+		{
+			foreach (pkg; [
+				"source/dui/controls/", "source/dui/display/", "source/dui/layout/",
+				"source/dui/navigation/", "source/dui/overlays/"
+			])
+			{
+				if (norm.canFind(pkg))
+				{
+					isV020 = true;
+					break;
+				}
+			}
+		}
+		if (!isLegacy && !isV020)
 			continue;
 		foreach (lineIdx, line; lines)
 		{
@@ -2835,4 +2851,34 @@ unittest
 	d.install = [];
 	d.ecosystem = "qt";
 	assert(validateView(d).length > 0);
+}
+
+unittest
+{
+	// extractDuiComponents supports both legacy components.d and v0.2.0 5-package layout (ignoring package.d).
+	auto d = utDir("dui-v020");
+	mkdirRecurse(buildPath(d, "source", "dui", "controls"));
+	mkdirRecurse(buildPath(d, "source", "dui", "display"));
+	write(buildPath(d, "source", "dui", "controls", "package.d"),
+		"module dui.controls;\nWidget IgnoredPkgWidget()\n{\n}\n");
+	write(buildPath(d, "source", "dui", "controls", "button.d"),
+		"module dui.controls.button;\n/// A button.\nWidget StyledButton(string label = \"\")\n{\n}\n");
+	write(buildPath(d, "source", "dui", "display", "badge.d"),
+		"module dui.display.badge;\n/// A badge.\nWidget Badge(string text = \"\")\n{\n}\n");
+	auto cs = extractDuiComponents(d);
+	string[] names;
+	foreach (c; cs)
+		names ~= c.name;
+	assert(names.canFind("StyledButton"), names.join(","));
+	assert(names.canFind("Badge"), names.join(","));
+	assert(!names.canFind("IgnoredPkgWidget"), names.join(","));
+	rmdirRecurse(d);
+
+	auto legacy = utDir("dui-legacy");
+	mkdirRecurse(buildPath(legacy, "source", "dui"));
+	write(buildPath(legacy, "source", "dui", "components.d"),
+		"module dui.components;\nWidget LegacyCard(string title = \"\")\n{\n}\n");
+	auto lcs = extractDuiComponents(legacy);
+	assert(lcs.length == 1 && lcs[0].name == "LegacyCard");
+	rmdirRecurse(legacy);
 }

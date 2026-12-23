@@ -97,5 +97,5 @@ library dui collections=d-gui ecosystem=d name=DUI {
     license BSL-1.0
     tag gui components dew theme d
     registry dub name=dui
-    demo-view ecosystem=dui ref="777c98aa19dda213b0b528d3d377277ee61253df" repo="https://github.com/dlang-supplemental/dui.git"
+    demo-view ecosystem=dui ref="e3ad0ef23550d7f43707b632eb3a63d4888de6f8" repo="https://github.com/dlang-supplemental/dui.git"
 }
