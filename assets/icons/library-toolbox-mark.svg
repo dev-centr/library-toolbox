@@ -1,44 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0E7E89"/>
-      <stop offset="0.38" stop-color="#095F68"/>
-      <stop offset="1" stop-color="#053B41"/>
-    </linearGradient>
-    <linearGradient id="rim" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#66E2EC" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#022428" stop-opacity="0.55"/>
-    </linearGradient>
-    <linearGradient id="topCover" x1="14" y1="12" x2="50" y2="22" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#C4F6F9"/>
-      <stop offset="1" stop-color="#6EE5EE"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)"/>
-  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="url(#rim)" stroke-width="1"/>
-
-  <!-- Book 3 (Bottom anchor tome, scaled 2x + 8) -->
-  <path d="M12 39.5 C12 38.4 12.7 37.8 13.8 38.1 L31 43 V52 L13.8 47.2 C12.7 46.9 12 46 12 44.8 Z" fill="#66E2EC"/>
-  <path d="M31 43 L49 38 V40 L31 45 Z" fill="#2FC6D1"/>
-  <path d="M31 45 L48 40.3 V45 L31 49.7 Z" fill="#F7FBFB"/>
-  <path d="M31 45 L48 40.3 V41.3 L31 46 Z" fill="#C4E6EA"/>
-  <path d="M31 49.5 L49 44.5 V47 L31 52 Z" fill="#23B0BC"/>
-
-  <!-- Book 2 (Middle staggered volume) -->
-  <path d="M15 28.5 C15 27.4 15.7 26.8 16.8 27.1 L34 32 V40 L16.8 35.2 C15.7 34.9 15 34 15 32.8 Z" fill="#32CBD6"/>
-  <path d="M34 32 L51 27 V29 L34 34 Z" fill="#20A9B5"/>
-  <path d="M34 34 L50 29.3 V33.5 L34 38.2 Z" fill="#F7FBFB"/>
-  <path d="M34 34 L50 29.3 V30.3 L34 35 Z" fill="#C4E6EA"/>
-  <path d="M34 38 L51 33 V35 L34 40 Z" fill="#1C9AA6"/>
-
-  <!-- Book 1 (Top hero handbook) -->
-  <path d="M31 12 L50 17 L32 22 L14.4 17.3 C13 16.9 13 16.5 14.4 16.1 Z" fill="url(#topCover)"/>
-  <path d="M18.5 16.5 L34.5 20.8" stroke="#095F68" stroke-opacity="0.2" stroke-width="1.2" stroke-linecap="round"/>
-  <path d="M13 16.9 L32 22 V29 L14.8 24.2 C13.7 23.9 13 23 13 21.8 Z" fill="#66E2EC"/>
-  <path d="M32 22 L49 17.3 V22 L32 26.7 Z" fill="#F7FBFB"/>
-  <path d="M32 22 L49 17.3 V18.4 L32 23.1 Z" fill="#C4E6EA"/>
-  <path d="M32 26.5 L50 21.5 V24 L32 29 Z" fill="#23B0BC"/>
-
-  <!-- Bookmark Ribbon -->
-  <path d="M41 21.5 L46 20.1 V30 L43.5 28.1 L41 30.9 Z" fill="#9FF2F8" stroke="#064249" stroke-width="1" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="#095F68"/>
+  <rect x="1" y="1" width="126" height="126" rx="27" fill="none" stroke="#2DB8C6" stroke-width="2"/>
+  <rect x="22" y="26" width="84" height="20" rx="6" fill="#66E2EC"/>
+  <rect x="28" y="54" width="76" height="20" rx="6" fill="#F7FBFB"/>
+  <rect x="20" y="82" width="86" height="20" rx="6" fill="#2FC6D1"/>
+  <rect x="80" y="44" width="12" height="28" rx="2" fill="#9FF2F8"/>
 </svg>
