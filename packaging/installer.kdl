@@ -20,6 +20,8 @@ installer {
     extras {
         installDir "$LOCALAPPDATA\\Programs\\LibraryToolbox"
         outFile "LibraryToolbox-windows-x64-setup.exe"
+        startMenuComment "libtoolbox - Browse and pick the libraries developers reach for in each ecosystem."
+        appPathAliases "LibraryToolbox.exe,libtoolbox.exe"
         requestExecutionLevel "user"
     }
     files {
