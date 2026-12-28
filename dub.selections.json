@@ -2,7 +2,7 @@
 	"fileVersion": 1,
 	"versions": {
 		"kdl": "0.2.1",
-		"prohelp": "0.8.0",
+		"prohelp": "0.9.0",
 		"sdlang-d": "0.10.6",
 		"taggedalgebraic": "0.11.24",
 		"unit-threaded": "0.7.55"
