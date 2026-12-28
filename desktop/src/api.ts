@@ -3,9 +3,77 @@
 // CORS nor an allow-listed Origin. The contract is docs/modules/ROOT/pages/api-v1.adoc.
 import { invoke } from "@tauri-apps/api/core";
 
+export interface CardPreviewVariant {
+  url: string;
+  width: number;
+  height?: number;
+}
+
+export interface CardPreview {
+  url: string;
+  alt?: string;
+  width?: number;
+  height?: number;
+  variants?: CardPreviewVariant[];
+}
+
+export type RatingTier = "rising" | "solid";
+
+export interface RatingAxis {
+  key: string;
+  label: string;
+  score: number;
+}
+
+export interface LibraryRating {
+  overall: number;
+  tier?: RatingTier | null;
+  axes: RatingAxis[];
+  scores?: { completeness: number; modernity: number; maintenance: number };
+}
+
+export interface PublisherSummary {
+  id: string;
+  name: string;
+  url: string;
+  iconUrl: string;
+  iconSourceKind?: string;
+  iconSourceUrl?: string;
+  identityVerified: boolean;
+}
+
+export interface ScreenshotItem {
+  url: string;
+  thumbUrl?: string;
+  label?: string;
+  alt?: string;
+}
+
+export interface ReadmeVariantMeta {
+  path: string;
+  format: "markdown" | "asciidoc" | "text" | string;
+  displayName: string;
+  locale: string;
+  isDefault: boolean;
+  rtl: boolean;
+  sourceUrl: string;
+}
+
+export interface ReadmeResponse {
+  libraryId: string;
+  requested: string | null;
+  resolved: ReadmeVariantMeta;
+  matchedRequested: boolean;
+  content: string;
+  available: ReadmeVariantMeta[];
+}
+
+export type CatalogSortMode = "featured" | "rating" | "rising" | "solid" | "recent";
+
 export interface RegistryCard {
   registry: string;
   name: string;
+  url?: string;
 }
 
 export interface LibraryCard {
@@ -13,11 +81,20 @@ export interface LibraryCard {
   name: string;
   summary: string;
   ecosystem: string;
+  kind?: string;
   icon: string;
+  preview?: CardPreview | null;
+  rating?: LibraryRating | null;
+  publisher?: PublisherSummary | null;
+  latestVersion?: string;
+  latestPublishedAt?: string;
+  license?: string;
+  featured?: boolean;
   collections: string[];
   tags: string[];
   registries: RegistryCard[];
   saved: boolean;
+  snapshotOnly?: boolean;
 }
 
 export interface Link {
@@ -195,13 +272,20 @@ export interface UpdateStatus {
   message: string;
 }
 
-/** A library from the PackageHub catalog API (opened through a libtoolbox:// link). */
+/** A library from the PackageHub catalog API (opened through a libtoolbox:// link or snapshot). */
 export interface CatalogLibrary {
   id: string;
   name: string;
   summary: string;
   description: string;
   ecosystem: string;
+  kind?: string;
+  icon?: string;
+  preview?: CardPreview | null;
+  rating?: LibraryRating | null;
+  publisher?: PublisherSummary | null;
+  featured?: boolean;
+  collections?: string[];
   license: string;
   repo: string;
   homepage: string;
@@ -210,10 +294,24 @@ export interface CatalogLibrary {
   latestPublishedAt: string;
   tags: string[];
   registries: { registry: string; name: string; url?: string }[];
+  screenshots?: ScreenshotItem[];
+  demos?: Link[];
+  examples?: Link[];
+  related?: RelatedLibrary[];
+  readmes?: ReadmeVariantMeta[];
   download: { url: string; kind: string; label: string } | null;
   versions: { version: string; publishedAt?: string; download?: string }[];
   install: { manager: string; command: string }[];
-  facts: { sources?: string[]; fetchedAt?: string };
+  facts: { sources?: string[]; fetchedAt?: string; defaultBranch?: string; [key: string]: unknown };
+}
+
+export interface CatalogSnapshot {
+  schema?: string;
+  revision?: string;
+  updatedAt?: string;
+  ecosystems?: EcosystemInfo[];
+  publishers?: PublisherSummary[];
+  libraries: CatalogLibrary[];
 }
 
 export interface DeepLinkEvent {
@@ -276,6 +374,9 @@ export const api = {
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   appInfo: () => invoke<AppInfo>("app_info"),
   catalogLibrary: (id: string) => invoke<CatalogLibrary>("catalog_library", { id }),
+  catalogSnapshot: () => invoke<CatalogSnapshot>("catalog_snapshot"),
+  catalogReadme: (id: string, lang?: string) =>
+    invoke<ReadmeResponse>("catalog_readme", { id, lang: lang || null }),
   deepLinkTake: () => invoke<DeepLinkEvent | null>("deep_link_take"),
   checkUpdate: () => invoke<UpdateStatus>("update_check"),
 };

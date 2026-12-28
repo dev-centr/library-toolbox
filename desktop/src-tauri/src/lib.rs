@@ -204,6 +204,8 @@ pub fn run() {
             app_info,
             deeplink::deep_link_take,
             deeplink::catalog_library,
+            deeplink::catalog_snapshot,
+            deeplink::catalog_readme,
             engine::engine_ensure,
             update::update_check,
             app_essentials::tauri_commands::app_essentials_get_snapshot,

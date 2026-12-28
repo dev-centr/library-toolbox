@@ -16,14 +16,17 @@ import {
   catalogSource,
   collection,
   ecosystem,
-  ecosystems,
   engineError,
   go,
+  mergedEcosystems,
   query,
   refreshBootstrap,
   setCollection,
   setEcosystem,
+  setPublisherFilter,
   setQuery,
+  setTagFilter,
+  snapshotSource,
   view,
 } from "./store";
 
@@ -45,7 +48,7 @@ const NavButton: Component<{ active: boolean; onClick: () => void; children: str
 );
 
 const Sidebar: Component = () => {
-  const ecoList = () => ecosystems();
+  const ecoList = () => mergedEcosystems();
   const activeEco = () => ecosystem() || ecoList()[0]?.id || "";
   return (
     <nav aria-label="Catalog" class="flex w-60 shrink-0 flex-col gap-4 overflow-y-auto border-r p-3">
@@ -64,6 +67,8 @@ const Sidebar: Component = () => {
                   onClick={() => {
                     setEcosystem(e.id);
                     setCollection("");
+                    setTagFilter("");
+                    setPublisherFilter("");
                     go({ kind: "shelf" });
                   }}
                 >
@@ -79,6 +84,8 @@ const Sidebar: Component = () => {
                           onClick={() => {
                             setEcosystem(e.id);
                             setCollection(c.id);
+                            setTagFilter("");
+                            setPublisherFilter("");
                             go({ kind: "shelf" });
                           }}
                         >
@@ -111,6 +118,8 @@ const Header: Component = () => (
       onClick={() => {
         setCollection("");
         setQuery("");
+        setTagFilter("");
+        setPublisherFilter("");
         go({ kind: "shelf" });
       }}
     >
@@ -138,7 +147,7 @@ const Header: Component = () => (
 
 const ShelfTitle: Component = () => {
   const current = () => {
-    const list = ecosystems();
+    const list = mergedEcosystems();
     const e = list.find((x) => x.id === (ecosystem() || list[0]?.id));
     const c = e?.collections.find((x) => x.id === collection());
     return { e, c };
@@ -163,7 +172,13 @@ const ShelfTitle: Component = () => {
 
 const Footer: Component = () => (
   <footer class="flex items-center gap-6 border-t px-4 py-2 text-sm text-muted-foreground">
-    <span>Built-in sample catalog (PackageHub next)</span>
+    <span>
+      {snapshotSource() === "live"
+        ? "Local catalog + PackageHub snapshot"
+        : snapshotSource() === "cache"
+          ? "Local catalog + cached PackageHub snapshot"
+          : "Built-in catalog (PackageHub offline)"}
+    </span>
     <nav aria-label="Footer" class="ml-auto flex items-center gap-4 text-base">
       <button type="button" class="rounded-sm text-foreground hover:text-link hover:underline focus-visible:underline focus-visible:outline-none" onClick={() => go({ kind: "help" })}>
         Help

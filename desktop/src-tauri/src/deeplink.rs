@@ -139,6 +139,10 @@ pub fn allowed_catalog(v: &str) -> bool {
     l.starts_with("https://") || l.starts_with("http://127.0.0.1") || l.starts_with("http://localhost")
 }
 
+fn valid_lang(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 32 && s.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_'))
+}
+
 fn fetch_library(id: &str) -> Result<Value, String> {
     if !valid_id(id) {
         return Err(format!("\"{id}\" is not a library id"));
@@ -152,10 +156,54 @@ fn fetch_library(id: &str) -> Result<Value, String> {
     }
 }
 
+fn fetch_snapshot() -> Result<Value, String> {
+    let url = format!("{}/snapshot", catalog_base());
+    match crate::agent(Duration::from_secs(25)).get(&url).set("Accept", "application/json").call() {
+        Ok(r) => r.into_json::<Value>().map_err(|e| format!("PackageHub sent a bad response: {e}")),
+        Err(ureq::Error::Status(code, _)) => Err(format!("PackageHub answered HTTP {code}.")),
+        Err(e) => Err(format!("PackageHub is not reachable ({e}).")),
+    }
+}
+
+fn fetch_readme(id: &str, lang: Option<&str>) -> Result<Value, String> {
+    if !valid_id(id) {
+        return Err(format!("\"{id}\" is not a library id"));
+    }
+    let mut url = format!("{}/libraries/{}/readme", catalog_base(), id);
+    if let Some(l) = lang.map(str::trim).filter(|s| !s.is_empty()) {
+        if !valid_lang(l) {
+            return Err(format!("\"{l}\" is not a valid language tag"));
+        }
+        url.push_str(&format!("?lang={l}"));
+    }
+    match crate::agent(Duration::from_secs(20)).get(&url).set("Accept", "application/json").call() {
+        Ok(r) => r.into_json::<Value>().map_err(|e| format!("PackageHub sent a bad response: {e}")),
+        Err(ureq::Error::Status(404, _)) => Err(format!("No README available for \"{id}\".")),
+        Err(ureq::Error::Status(code, _)) => Err(format!("PackageHub answered HTTP {code}.")),
+        Err(e) => Err(format!("PackageHub is not reachable ({e}).")),
+    }
+}
+
 /// Read one library from the PackageHub catalog API (the Library Store's data).
 #[tauri::command]
 pub async fn catalog_library(id: String) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || fetch_library(&id))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Read the full PackageHub catalog snapshot (rich cards, ratings, publishers, previews, screenshots).
+#[tauri::command]
+pub async fn catalog_snapshot() -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(fetch_snapshot)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Read one library's README from the PackageHub catalog API.
+#[tauri::command]
+pub async fn catalog_readme(id: String, lang: Option<String>) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || fetch_readme(&id, lang.as_deref()))
         .await
         .map_err(|e| e.to_string())?
 }
