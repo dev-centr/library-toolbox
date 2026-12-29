@@ -5,6 +5,7 @@ command "library" {
     homepage "https://github.com/dev-centr/library-toolbox"
     docs "https://github.com/dev-centr/library-toolbox"
     issues "https://github.com/dev-centr/library-toolbox/issues"
+    background "#101611"
     topic "start" {
         summary "The commands to try first"
         inline #true
