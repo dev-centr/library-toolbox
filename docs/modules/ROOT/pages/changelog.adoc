@@ -1,6 +1,15 @@
 = Changelog
 :toclevels: 3
 
+== 2026-12-31
+
+Release 0.2.5: upgraded to `app-essentials` `v0.3.0` and `@devcentr/configui-web` with Atom/ETag 304 watch, `winget -> torrent -> git -> last-known-good-repo` cascade, and storefront-managed opt-out.
+
+=== Update cascade and storefront opt-out
+
+* Upgraded `@devcentr/app-essentials`, `@devcentr/configui-web`, and Rust `app-essentials` to `v0.3.0`.
+* Wired `winget_id = "DevCentr.LibraryToolbox"` into `AppEssentialsConfig` so Windows updates probe `microsoft/winget-pkgs` and prefer WinGet before falling back to torrent/GitHub direct downloads.
+
 == 2026-12-19
 
 Release 0.2.2: the changes from 0.2.1 plus the fixes that let the release build succeed. The 0.2.1 release build failed, so 0.2.1 was never published; 0.1.0 was the latest published release until now.
