@@ -49,8 +49,8 @@ checksum = "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902"
 
 [[package]]
 name = "app-essentials"
-version = "0.1.0"
-source = "git+https://github.com/dev-centr/app-essentials.git?rev=b2efb6c4157d5a69f3e7a8de5c2042338f1320aa#b2efb6c4157d5a69f3e7a8de5c2042338f1320aa"
+version = "0.3.0"
+source = "git+https://github.com/dev-centr/app-essentials.git?rev=5139c380c3de1af495e0ffd4664adc155f89bc7d#5139c380c3de1af495e0ffd4664adc155f89bc7d"
 dependencies = [
  "serde",
  "serde_json",
@@ -2060,7 +2060,7 @@ dependencies = [
 
 [[package]]
 name = "library-toolbox-desktop"
-version = "0.2.2"
+version = "0.2.4"
 dependencies = [
  "app-essentials",
  "serde",

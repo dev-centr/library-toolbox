@@ -173,7 +173,7 @@ pub fn run() {
                     repo_slug: "dev-centr/library-toolbox".to_string(),
                     feed_url: None,
                     toolkit: "Tauri v2 / SolidJS".to_string(),
-                    winget_id: None,
+                    winget_id: Some("DevCentr.LibraryToolbox".to_string()),
                     ms_store_url: None,
                     homebrew_cask: None,
                     logs_dir: None,
@@ -193,6 +193,7 @@ pub fn run() {
                     on_request_quit: None,
                     quiet_installer_args: vec![],
                     relaunch_after_install: true,
+                    ..Default::default()
                 },
             );
             engine::prewarm(app.handle().clone());
