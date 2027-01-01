@@ -9,6 +9,7 @@ Release 0.2.6: a file-manager launch of the `library` command shows a notice win
 
 * Starting the command from a file manager shows a small window with a plain explanation and the command output.
 * The notice names the window `Library Toolbox` and does not open it.
+* The notice stays open after the command exits, with the captured output still readable.
 
 == 2026-12-31
 
