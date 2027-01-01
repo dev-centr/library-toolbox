@@ -7,6 +7,10 @@
 
 * Bumped the DUI pin to `0.8.20` so app borders stay untinted by default.
 
+=== Depend on configui-web 0.5.2
+
+* Pinned `@devcentr/configui-web` to configui-binders `eb4d571`.
+
 === Quieter action buttons
 
 * Accent and destructive buttons use the quieter tinted DUI action style, so dark mode no longer inverts them to a high-contrast block.

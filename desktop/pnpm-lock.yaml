@@ -12,8 +12,8 @@ importers:
         specifier: github:dev-centr/app-essentials#5139c380c3de1af495e0ffd4664adc155f89bc7d
         version: https://codeload.github.com/dev-centr/app-essentials/tar.gz/5139c380c3de1af495e0ffd4664adc155f89bc7d
       '@devcentr/configui-web':
-        specifier: github:dev-centr/configui-binders#f0a56c4f60139f4b248fe6a0652138b77fd5a6a4&path:/web
-        version: https://codeload.github.com/dev-centr/configui-binders/tar.gz/f0a56c4f60139f4b248fe6a0652138b77fd5a6a4#path:/web(solid-js@2.0.5)
+        specifier: github:dev-centr/configui-binders#eb4d57189b748e8300d5b1d6196118043346cd2c&path:/web
+        version: https://codeload.github.com/dev-centr/configui-binders/tar.gz/eb4d57189b748e8300d5b1d6196118043346cd2c#path:/web(solid-js@2.0.5)
       '@kobalte/core':
         specifier: ^2.0.0
         version: 2.0.0(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
@@ -76,9 +76,9 @@ packages:
     version: 0.3.0
     engines: {node: '>=20'}
 
-  '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/f0a56c4f60139f4b248fe6a0652138b77fd5a6a4#path:/web':
-    resolution: {gitHosted: true, path: /web, tarball: https://codeload.github.com/dev-centr/configui-binders/tar.gz/f0a56c4f60139f4b248fe6a0652138b77fd5a6a4}
-    version: 0.2.0
+  '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/eb4d57189b748e8300d5b1d6196118043346cd2c#path:/web':
+    resolution: {gitHosted: true, path: /web, tarball: https://codeload.github.com/dev-centr/configui-binders/tar.gz/eb4d57189b748e8300d5b1d6196118043346cd2c}
+    version: 0.2.1
     peerDependencies:
       solid-js: '>=1.9.0 <3.0.0'
 
@@ -977,7 +977,7 @@ snapshots:
 
   '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/5139c380c3de1af495e0ffd4664adc155f89bc7d': {}
 
-  '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/f0a56c4f60139f4b248fe6a0652138b77fd5a6a4#path:/web(solid-js@2.0.5)':
+  '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/eb4d57189b748e8300d5b1d6196118043346cd2c#path:/web(solid-js@2.0.5)':
     dependencies:
       solid-js: 2.0.5
 

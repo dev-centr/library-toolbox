@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@devcentr/configui-web": "github:dev-centr/configui-binders#f0a56c4f60139f4b248fe6a0652138b77fd5a6a4&path:/web",
+    "@devcentr/configui-web": "github:dev-centr/configui-binders#eb4d57189b748e8300d5b1d6196118043346cd2c&path:/web",
     "@devcentr/app-essentials": "github:dev-centr/app-essentials#5139c380c3de1af495e0ffd4664adc155f89bc7d",
     "@kobalte/core": "^2.0.0",
     "@solidjs/web": "^2.0.5",
