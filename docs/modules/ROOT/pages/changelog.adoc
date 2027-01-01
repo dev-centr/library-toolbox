@@ -3,6 +3,10 @@
 
 == 2027-01-01
 
+=== Quieter action buttons
+
+* Accent and destructive buttons use the quieter tinted DUI action style, so dark mode no longer inverts them to a high-contrast block.
+
 Release 0.2.6: a file-manager launch of the `library` command shows a notice window.
 
 === File-manager launch notice
