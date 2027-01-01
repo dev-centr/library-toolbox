@@ -3,6 +3,10 @@
 
 == 2027-01-01
 
+=== Depend on DUI 0.8.20
+
+* Bumped the DUI pin to `0.8.20` so app borders stay untinted by default.
+
 === Quieter action buttons
 
 * Accent and destructive buttons use the quieter tinted DUI action style, so dark mode no longer inverts them to a high-contrast block.
