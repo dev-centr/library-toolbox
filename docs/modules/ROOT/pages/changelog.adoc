@@ -1,6 +1,15 @@
 = Changelog
 :toclevels: 3
 
+== 2027-01-01
+
+Release 0.2.6: a file-manager launch of the `library` command shows a notice window.
+
+=== File-manager launch notice
+
+* Starting the command from a file manager shows a small window with a plain explanation and the command output.
+* The notice names the window `Library Toolbox` and does not open it.
+
 == 2026-12-31
 
 Release 0.2.5: upgraded to `app-essentials` `v0.3.0` and `@devcentr/configui-web` with Atom/ETag 304 watch, `winget -> torrent -> git -> last-known-good-repo` cascade, and storefront-managed opt-out.
