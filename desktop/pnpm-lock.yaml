@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@devcentr/app-essentials':
-        specifier: github:dev-centr/app-essentials#5139c380c3de1af495e0ffd4664adc155f89bc7d
-        version: https://codeload.github.com/dev-centr/app-essentials/tar.gz/5139c380c3de1af495e0ffd4664adc155f89bc7d
+        specifier: github:dev-centr/app-essentials#3df3ad92e0afa667d8a9c94955251897838d75c2
+        version: https://codeload.github.com/dev-centr/app-essentials/tar.gz/3df3ad92e0afa667d8a9c94955251897838d75c2
       '@devcentr/configui-web':
         specifier: github:dev-centr/configui-binders#eb4d57189b748e8300d5b1d6196118043346cd2c&path:/web
         version: https://codeload.github.com/dev-centr/configui-binders/tar.gz/eb4d57189b748e8300d5b1d6196118043346cd2c#path:/web(solid-js@2.0.5)
@@ -71,9 +71,9 @@ packages:
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
     engines: {node: '>=6.0.0'}
 
-  '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/5139c380c3de1af495e0ffd4664adc155f89bc7d':
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/dev-centr/app-essentials/tar.gz/5139c380c3de1af495e0ffd4664adc155f89bc7d}
-    version: 0.3.0
+  '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/3df3ad92e0afa667d8a9c94955251897838d75c2':
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/dev-centr/app-essentials/tar.gz/3df3ad92e0afa667d8a9c94955251897838d75c2}
+    version: 0.3.2
     engines: {node: '>=20'}
 
   '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/eb4d57189b748e8300d5b1d6196118043346cd2c#path:/web':
@@ -975,7 +975,7 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/5139c380c3de1af495e0ffd4664adc155f89bc7d': {}
+  '@devcentr/app-essentials@https://codeload.github.com/dev-centr/app-essentials/tar.gz/3df3ad92e0afa667d8a9c94955251897838d75c2': {}
 
   '@devcentr/configui-web@https://codeload.github.com/dev-centr/configui-binders/tar.gz/eb4d57189b748e8300d5b1d6196118043346cd2c#path:/web(solid-js@2.0.5)':
     dependencies:

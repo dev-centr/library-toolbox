@@ -3,6 +3,10 @@
 
 == 2027-01-01
 
+=== App Updater launch gate
+
+* Desktop shell uses the App Updater launch gate from @devcentr/app-essentials. Subscribe no longer sends a feed URL.
+
 === Depend on DUI 0.8.20
 
 * Bumped the DUI pin to `0.8.20` so app borders stay untinted by default.
